@@ -296,6 +296,9 @@ async function loadAll(){
    ===================================================================== */
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const pname = p => p["name_" + lang] || p.name_en || p.description;
+const UNITS = { KG: {en:"per kg", zh_hant:"每公斤", zh_hans:"每公斤", vi:"theo kg"}, LB: {en:"per lb", zh_hant:"每磅", zh_hans:"每磅", vi:"theo lb"},
+  PC: {en:"per piece", zh_hant:"每隻／件", zh_hans:"每只／件", vi:"theo con / cái"}, CS: {en:"per case", zh_hant:"每箱", zh_hans:"每箱", vi:"theo thùng"} };
+const unitLabel = u => { const x = UNITS[(u || "").toUpperCase()]; return x ? x[lang] : u; };
 const cname = c => c ? (c["name_" + lang] || c.name_en) : "";
 function go(h){ if (location.hash === h) route(); else location.hash = h; }
 function toast(msg){ const e = $("#toast"); e.textContent = msg; e.classList.add("show"); clearTimeout(e._t); e._t = setTimeout(() => e.classList.remove("show"), 1600); }
@@ -319,7 +322,7 @@ function productCard(p){
   const q = cart[p.sku] || 0;
   const img = p.image ? `<div class="img" style="background-image:url('${esc(imgSrc(p.image))}')"></div>` : `<div class="img none">${catEmoji(p)}</div>`;
   const second = lang === "en" ? "" : `<div class="en">${esc(p.name_en)}</div>`;
-  const meta = [p.brand && `<span>${t("brand")}: <b>${esc(p.brand)}</b></span>`, p.pack && `<span>${t("pack")}: <b>${esc(p.pack)}</b></span>`, p.size && `<span>${t("size")}: <b>${esc(p.size)}</b></span>`].filter(Boolean).join("");
+  const meta = [p.brand && `<span>${t("brand")}: <b>${esc(p.brand)}</b></span>`, p.pack && `<span>${t("pack")}: <b>${esc(p.pack)}</b></span>`, p.size && `<span>${t("size")}: <b>${esc(p.size)}</b></span>`, p.sell_unit && `<span>${t("unit")}: <b>${esc(unitLabel(p.sell_unit))}</b></span>`].filter(Boolean).join("");
   return `<article class="card" data-sku="${esc(p.sku)}">
     ${p.is_new === "Y" ? `<span class="new">${t("newItem")}</span>` : ""}
     ${img}
@@ -524,7 +527,7 @@ function openDetail(sku){
       ${p.brand ? `<dt>${t("brand")}</dt><dd>${esc(p.brand)}</dd>` : ""}
       ${p.pack ? `<dt>${t("pack")}</dt><dd>${esc(p.pack)}</dd>` : ""}
       ${p.size ? `<dt>${t("size")}</dt><dd>${esc(p.size)}</dd>` : ""}
-      ${p.sell_unit ? `<dt>${t("unit")}</dt><dd>${esc(p.sell_unit)}</dd>` : ""}
+      ${p.sell_unit ? `<dt>${t("unit")}</dt><dd>${esc(unitLabel(p.sell_unit))}</dd>` : ""}
       ${c ? `<dt>📂</dt><dd><a href="#c-${c.id}" onclick="closeSheet()">${esc(cname(c))}</a>${also.length ? `<br><span class="muted">${t("alsoIn")}: ${also.map(a => `<a href="#c-${a.id}" onclick="closeSheet()">${esc(cname(a))}</a>`).join(", ")}</span>` : ""}</dd>` : ""}
     </dl>
     <div class="actions" data-sku="${esc(p.sku)}" style="justify-content:stretch"><div class="actions" style="padding:0;width:100%;justify-content:flex-end">${qtyControl(p.sku, cart[p.sku] || 0)}</div></div>`);
@@ -602,7 +605,7 @@ function drawPage(rows, pageNo, pageCount){
 }
 function orderRows(){
   return Object.keys(cart).map(s => DB.bySku[s.toUpperCase()]).filter(Boolean).map(p => ({
-    sku: p.sku, qty: cart[p.sku], brand: p.brand, pack: p.pack,
+    sku: p.sku, qty: cart[p.sku], brand: p.brand, pack: [p.pack, p.sell_unit && !/^CS$/i.test(p.sell_unit) ? "/" + p.sell_unit.toUpperCase() : ""].filter(Boolean).join(" "),
     desc: [p.description, p.size].filter(Boolean).join("  "),
     local: lang === "en" ? p.name_en : (p["name_" + lang] || "")
   }));
