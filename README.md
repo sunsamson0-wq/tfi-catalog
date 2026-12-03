@@ -42,6 +42,7 @@ dist/tfi-catalog-standalone.html   單一檔案版（資料、圖片全包在內
 | image | 圖片路徑或網址，留空則顯示類別圖示 |
 | active | `N` = 暫時下架（不顯示），其他 = 顯示 |
 | is_new | `Y` = 標示「新品」並顯示在首頁 |
+| featured | `Y` = 標示「⭐ 精選」（Calgary 現貨充足），首頁有專區，類別內排在最前 |
 
 用 Excel 編輯時，請存成 **「CSV UTF-8（逗號分隔）」**，否則中文／越南文會亂碼。
 

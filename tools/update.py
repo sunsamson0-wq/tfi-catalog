@@ -118,7 +118,7 @@ def main():
     a = ap.parse_args()
     REDO.update(s.strip().upper() for s in a.redo.split(",") if s.strip())
     cols, rows = read_csv(PRODUCTS)
-    for c in ["sku", "category", "also_in", "brand", "description", "pack", "size", "sell_unit", *NAME_COLS, "keywords", "image", "active", "is_new"]:
+    for c in ["sku", "category", "also_in", "brand", "description", "pack", "size", "sell_unit", *NAME_COLS, "keywords", "image", "active", "is_new", "featured"]:
         if c not in cols: cols.append(c)
     seen = set()
     for r in rows:

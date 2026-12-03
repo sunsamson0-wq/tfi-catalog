@@ -74,6 +74,9 @@ h2{font-size:1.15rem;margin:22px 0 10px}
 .code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.75rem;color:var(--ink-2);background:#f1f3f2;border-radius:6px;padding:2px 6px;word-break:break-all}
 .meta{font-size:.82rem;color:var(--ink-2);display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:2px}
 .meta b{color:var(--ink);font-weight:600}
+.feat{background:var(--green);color:#fff;font-weight:800;border-radius:6px;padding:2px 8px;font-size:.8rem;white-space:nowrap}
+.dept.featd{background:var(--green);border-color:var(--green);color:#fff;grid-column:1/-1;flex-direction:row;align-items:center;gap:14px;min-height:0}
+.dept.featd span{color:#e7f3ec}
 .new{position:absolute;top:8px;left:8px;background:var(--danger);color:#fff;font-size:.7rem;font-weight:800;border-radius:6px;padding:2px 6px}
 .actions{display:flex;justify-content:flex-end;margin-top:auto;padding-top:6px}
 .add{background:var(--green);color:#fff;border:0;border-radius:999px;padding:9px 16px;font-weight:700;font-size:.92rem}
@@ -178,7 +181,7 @@ const T = {
     orderNo:"Order No. (optional)",date:"Date",makePdf:"Create order form (PDF)",share:"Share PDF",download:"Download PDF",
     preview:"Order form preview",lines:"lines",cases:"total qty",clear:"Clear list",confirmClear:"Remove all items from the order list?",
     noShare:"Sharing isn’t supported here — the PDF was downloaded instead.",language:"Language",
-    tip:"Tip: tell us the yellow item number when ordering.",newItem:"NEW",
+    tip:"Tip: tell us the yellow item number when ordering.",newItem:"NEW",featured:"Featured",featNote:"Well stocked in Calgary",featOnly:"Featured only",
     hint:"Prices are confirmed by our office. This list is not an order until we receive it.",
     alsoIn:"Also in",qty:"Qty",textSize:"Text size",back:"Back"},
   zh_hant: {sub:"產品目錄",search:"搜尋品名、產品編號或品牌…",browse:"按部門瀏覽",all:"全部",items:"項",
@@ -190,7 +193,7 @@ const T = {
     orderNo:"訂單編號（可留空）",date:"日期",makePdf:"生成訂貨單（PDF）",share:"分享 PDF",download:"下載 PDF",
     preview:"訂貨單預覽",lines:"項",cases:"總數量",clear:"清空",confirmClear:"確定要清空訂貨單嗎？",
     noShare:"此裝置不支援分享，已改為下載 PDF。",language:"語言",
-    tip:"提示：下單時請提供黃色的產品編號。",newItem:"新品",
+    tip:"提示：下單時請提供黃色的產品編號。",newItem:"新品",featured:"精選",featNote:"Calgary 現貨充足",featOnly:"只看精選",
     hint:"價格以公司確認為準。訂貨單送達我們後才算正式下單。",
     alsoIn:"亦見於",qty:"數量",textSize:"字體大小",back:"返回"},
   zh_hans: {sub:"产品目录",search:"搜索品名、产品编号或品牌…",browse:"按部门浏览",all:"全部",items:"项",
@@ -202,7 +205,7 @@ const T = {
     orderNo:"订单编号（可留空）",date:"日期",makePdf:"生成订货单（PDF）",share:"分享 PDF",download:"下载 PDF",
     preview:"订货单预览",lines:"项",cases:"总数量",clear:"清空",confirmClear:"确定要清空订货单吗？",
     noShare:"此设备不支持分享，已改为下载 PDF。",language:"语言",
-    tip:"提示：下单时请提供黄色的产品编号。",newItem:"新品",
+    tip:"提示：下单时请提供黄色的产品编号。",newItem:"新品",featured:"精选",featNote:"Calgary 现货充足",featOnly:"只看精选",
     hint:"价格以公司确认为准。订货单送达我们后才算正式下单。",
     alsoIn:"也见于",qty:"数量",textSize:"字体大小",back:"返回"},
   vi: {sub:"Danh mục sản phẩm",search:"Tìm tên, mã hàng hoặc thương hiệu…",browse:"Xem theo ngành hàng",all:"Tất cả",items:"mặt hàng",
@@ -214,7 +217,7 @@ const T = {
     orderNo:"Số đơn hàng (có thể để trống)",date:"Ngày",makePdf:"Tạo phiếu đặt hàng (PDF)",share:"Chia sẻ PDF",download:"Tải PDF",
     preview:"Xem trước phiếu đặt hàng",lines:"dòng",cases:"tổng số lượng",clear:"Xóa hết",confirmClear:"Xóa tất cả mặt hàng khỏi phiếu?",
     noShare:"Thiết bị không hỗ trợ chia sẻ — đã tải PDF xuống.",language:"Ngôn ngữ",
-    tip:"Mẹo: khi đặt hàng, hãy cho chúng tôi biết mã hàng màu vàng.",newItem:"MỚI",
+    tip:"Mẹo: khi đặt hàng, hãy cho chúng tôi biết mã hàng màu vàng.",newItem:"MỚI",featured:"Chọn lọc",featNote:"Có sẵn nhiều tại Calgary",featOnly:"Chỉ hàng chọn lọc",
     hint:"Giá do văn phòng xác nhận. Đơn hàng chỉ có hiệu lực khi chúng tôi nhận được phiếu này.",
     alsoIn:"Cũng có trong",qty:"SL",textSize:"Cỡ chữ",back:"Quay lại"}
 };
@@ -276,7 +279,7 @@ async function loadAll(){
   DB.cats.forEach(x => { DB.catById[x.id] = x; x.count = 0; x.img = ""; });
   DB.products = parseCSV(p).filter(x => x.sku && (x.active || "Y").toUpperCase() !== "N");
   DB.products.forEach((x, i) => {
-    x.i = i;
+    x.i = i; x.feat = (x.featured || "").toUpperCase() === "Y";
     x.cats = [x.category, ...(x.also_in || "").split(/[;|]/).map(s => s.trim()).filter(Boolean)];
     x.cats.forEach(cid => { const cat = DB.catById[cid]; if (cat){ cat.count++; if (!cat.img && x.image) cat.img = x.image; } });
     DB.bySku[x.sku.toUpperCase()] = x;
@@ -322,7 +325,7 @@ function productCard(p){
     ${img}
     <div class="body">
       <div class="name">${esc(pname(p))}</div>${second}
-      <div class="tagrow"><span class="sku">#${esc(p.sku)}</span><span class="code">${esc(p.description)}</span></div>
+      <div class="tagrow"><span class="sku">#${esc(p.sku)}</span>${p.feat ? `<span class="feat">⭐ ${t("featured")}</span>` : ""}<span class="code">${esc(p.description)}</span></div>
       <div class="meta">${meta}</div>
       <div class="actions">${qtyControl(p.sku, q)}</div>
     </div></article>`;
@@ -347,7 +350,9 @@ function viewHome(){
     return `<button class="dept" onclick="go('#g-${g.id}')"><span class="em">${g.icon}</span><b>${esc(cname(g))}</b><span>${n} ${t("items")}</span></button>`;
   }).join("");
   const news = DB.products.filter(p => p.is_new === "Y");
-  return `<h2 style="margin-top:4px">${t("browse")}</h2><div class="depts">${depts}</div>
+  const nf = DB.products.filter(p => p.feat).length;
+  const featTile = nf ? `<button class="dept featd" onclick="go('#featured')"><span class="em">⭐</span><div><b>${t("featured")}</b><br><span>${t("featNote")} · ${nf} ${t("items")}</span></div></button>` : "";
+  return `<h2 style="margin-top:4px">${t("browse")}</h2><div class="depts">${featTile}${depts}</div>
     ${news.length ? `<h2>✨ ${t("newItem")}</h2>${renderList(news)}` : ""}
     ${DB.groups.map(g => `<h2>${g.icon} ${esc(cname(g))}</h2>${catGrid(DB.cats.filter(c => c.group === g.id))}`).join("")}
     <p class="note" style="margin-top:24px">💡 ${t("tip")}</p>`;
@@ -362,7 +367,14 @@ function viewGroup(id){
   return `<div class="crumbs"><button onclick="go('#home')">${t("home")}</button>›</div>
     <h1>${g.icon} ${esc(cname(g))}</h1>${catGrid(DB.cats.filter(c => c.group === id))}`;
 }
-let brandFilter = "";
+let brandFilter = "", featOnly = false;
+const featFirst = list => list.slice().sort((a, b) => (b.feat - a.feat) || (a.i - b.i));
+function viewFeatured(){
+  const order = Object.fromEntries(DB.cats.map((c, i) => [c.id, i]));
+  const items = DB.products.filter(p => p.feat).sort((a, b) => (order[a.category] ?? 999) - (order[b.category] ?? 999) || a.i - b.i);
+  return `<div class="crumbs"><button onclick="go('#home')">${t("home")}</button>›</div>
+    <h1>⭐ ${t("featured")}</h1><p class="muted" style="margin:0 0 10px">${t("featNote")} · ${items.length} ${t("items")}</p>${renderList(items)}`;
+}
 function viewCat(id){
   const c = DB.catById[id]; if (!c) return viewHome();
   const g = DB.groupById[c.group];
@@ -370,7 +382,11 @@ function viewCat(id){
   const brands = [...new Set(items.map(p => p.brand).filter(Boolean))].sort();
   if (brandFilter && !brands.includes(brandFilter)) brandFilter = "";
   if (brandFilter) items = items.filter(p => p.brand === brandFilter);
-  const chips = brands.length > 1 ? `<div class="chips"><button class="chip ${brandFilter ? "" : "on"}" data-brand="">${t("all")}</button>${brands.map(b => `<button class="chip ${b === brandFilter ? "on" : ""}" data-brand="${esc(b)}">${esc(b)}</button>`).join("")}</div>` : "";
+  const hasFeat = items.some(p => p.feat) && items.some(p => !p.feat);
+  if (featOnly && hasFeat) items = items.filter(p => p.feat);
+  items = featFirst(items);
+  const featChip = hasFeat || featOnly ? `<button class="chip ${featOnly ? "on" : ""}" data-featonly="1">⭐ ${t("featOnly")}</button>` : "";
+  const chips = brands.length > 1 || featChip ? `<div class="chips">${featChip}${brands.length > 1 ? `<button class="chip ${brandFilter ? "" : "on"}" data-brand="">${t("all")}</button>${brands.map(b => `<button class="chip ${b === brandFilter ? "on" : ""}" data-brand="${esc(b)}">${esc(b)}</button>`).join("")}` : ""}</div>` : "";
   return `<div class="crumbs"><button onclick="go('#home')">${t("home")}</button>›<button onclick="go('#g-${g.id}')">${esc(cname(g))}</button>›</div>
     <h1>${esc(cname(c))}</h1><p class="muted" style="margin:0 0 10px">${lang === "en" ? "" : esc(c.name_en) + " · "}${items.length} ${t("items")}</p>
     ${chips}${renderList(items)}`;
@@ -386,7 +402,7 @@ function search(q){
     if (sku === qs) score = 1000; else if (sku.startsWith(qs) && qs.length >= 3) score = 500;
     if (!score){
       if (!toks.every(tk => p.hay.includes(tk))) continue;
-      score = 10 + toks.filter(tk => p.hayName.includes(tk)).length * 5;
+      score = 10 + toks.filter(tk => p.hayName.includes(tk)).length * 5 + (p.feat ? 3 : 0);
     }
     out.push([score, p]);
   }
@@ -439,6 +455,7 @@ function route(){
     if (document.activeElement !== $("#q")) $("#q").value = "";
     if (h.startsWith("#g-")) html = viewGroup(h.slice(3));
     else if (h.startsWith("#c-")) html = viewCat(h.slice(3));
+    else if (h === "#featured") html = viewFeatured();
     else if (h === "#cart") { html = viewCart(); if (Object.keys(cart).length){ bb.classList.remove("hidden"); $("#bottomin").innerHTML = `<button class="primary" id="mkpdf">📄 ${t("makePdf")}</button>`; } }
     else html = viewHome();
   }
@@ -456,6 +473,7 @@ document.addEventListener("click", e => {
   if (d.inc){ cart[d.inc] = (+cart[d.inc] || 0) + 1; saveCart(); refreshCard(d.inc); return; }
   if (d.dec){ const v = (+cart[d.dec] || 0) - 1; if (v <= 0) delete cart[d.dec]; else cart[d.dec] = v; saveCart(); if (location.hash === "#cart" && !cart[d.dec]) route(); else refreshCard(d.dec); return; }
   if (d.rm){ delete cart[d.rm]; saveCart(); route(); return; }
+  if (d.featonly){ featOnly = !featOnly; shown = 40; route(); return; }
   if (d.brand !== undefined){ brandFilter = d.brand; shown = 40; route(); return; }
   if (el.id === "more"){ shown += 60; route(); return; }
   if (el.id === "clearcart"){ openSheet(`<h2 style="margin-top:4px">${t("confirmClear")}</h2><div style="display:flex;gap:10px;margin-top:16px"><button class="primary" id="clearyes" style="background:var(--danger)">${t("clear")}</button><button class="secondary" onclick="closeSheet()">${t("back")}</button></div>`); return; }
@@ -480,7 +498,7 @@ $("#qclr").onclick = () => { $("#q").value = ""; searchQ = ""; go("#home"); };
 $("#langbtn").onclick = () => openSheet(`<button class="close" onclick="closeSheet()">✕</button><h2 style="margin-top:4px">🌐 ${t("language")}</h2>
   <div class="langs">${LANGS.map(l => `<button class="${l.id === lang ? "on" : ""}" onclick="setLang('${l.id}')">${l.label}</button>`).join("")}</div>`);
 $("#textsize").onclick = () => setFs(fs >= 21 ? 15 : fs + 2);
-window.addEventListener("hashchange", () => { closeSheet(); shown = 40; brandFilter = ""; route(); window.scrollTo(0, 0); });
+window.addEventListener("hashchange", () => { closeSheet(); shown = 40; brandFilter = ""; featOnly = false; route(); window.scrollTo(0, 0); });
 function setLang(l){ lang = l; LS.set("lang", l); applyLang(); closeSheet(); route(); }
 
 function openSheet(html){
@@ -500,7 +518,7 @@ function openDetail(sku){
     <div style="clear:both"></div>
     ${p.image ? `<div class="big" style="background-image:url('${esc(imgSrc(p.image))}')"></div>` : ""}
     <h2 style="margin:14px 0 4px">${esc(pname(p))}</h2>${names}
-    <div class="tagrow" style="margin-top:8px"><span class="sku" style="font-size:1.1rem">#${esc(p.sku)}</span></div>
+    <div class="tagrow" style="margin-top:8px"><span class="sku" style="font-size:1.1rem">#${esc(p.sku)}</span>${p.feat ? `<span class="feat">⭐ ${t("featured")} · ${t("featNote")}</span>` : ""}</div>
     <dl class="kv">
       <dt>${t("code")}</dt><dd>${esc(p.description)}</dd>
       ${p.brand ? `<dt>${t("brand")}</dt><dd>${esc(p.brand)}</dd>` : ""}
