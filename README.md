@@ -15,6 +15,20 @@ tools/update.py            更新工具：自動配對照片 + AI 翻譯新產�
 dist/tfi-catalog-standalone.html   單一檔案版（資料、圖片全包在內，可直接打開預覽）
 ```
 
+## 管理介面（推薦）
+網址：**https://sunsamson0-wq.github.io/tfi-catalog/admin.html**（手機或電腦都可以用）
+
+- 第一次使用要貼上 GitHub 存取金鑰（頁面上有步驟），只需做一次。
+- 可以搜尋、修改、新增、下架或刪除產品，也可以直接拍照或上傳相片。
+- 改好後按「🚀 發佈到網站」，網站約 1–2 分鐘後更新。
+- 四語品名留空 → GitHub 會自動請 Claude 翻譯（需要在 repo 設定 `ANTHROPIC_API_KEY`，見下面）。
+
+### 設定 AI 自動翻譯（只需一次）
+1. 到 https://console.anthropic.com/settings/keys 建立一個 API key。
+2. 打開 repo 的 Settings → Secrets and variables → Actions → New repository secret。
+3. Name 填 `ANTHROPIC_API_KEY`，Secret 貼上 key，按 Add secret。
+之後每次資料庫有新產品，`.github/workflows/translate.yml` 會自動翻譯並更新網站。
+
 ## products.csv 欄位
 | 欄位 | 說明 |
 |---|---|

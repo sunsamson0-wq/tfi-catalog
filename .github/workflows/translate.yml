@@ -1,0 +1,56 @@
+# When data/products.csv or a product photo changes, fill in missing translations
+# with Claude and link photos named after their SKU (img/products/<SKU>.jpg).
+# Needs a repository secret named ANTHROPIC_API_KEY (Settings → Secrets and variables → Actions).
+name: Translate new products
+
+on:
+  push:
+    branches: [main]
+    paths: ["data/products.csv", "img/products/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: translate
+  cancel-in-progress: false
+
+jobs:
+  translate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install anthropic
+      - name: Translate missing names and link photos
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          if [ -n "$ANTHROPIC_API_KEY" ]; then
+            python3 tools/update.py
+          else
+            echo "::warning::ANTHROPIC_API_KEY secret is not set - skipping AI translation"
+            python3 tools/update.py --no-ai
+          fi
+      - name: Commit changes
+        id: commit
+        run: |
+          if git diff --quiet -- data/products.csv; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add data/products.csv
+            git commit -m "Auto-translate new products"
+            git push
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Rebuild the website
+        if: steps.commit.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST "repos/${{ github.repository }}/pages/builds" || true
