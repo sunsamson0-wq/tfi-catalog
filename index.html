@@ -9,7 +9,7 @@
 :root{
   --green:#0f5132; --green-2:#1d7a4e; --green-soft:#e7f3ec;
   --ink:#1b1f1d; --ink-2:#4a524e; --line:#e3e6e4; --bg:#f6f7f5; --card:#fff;
-  --tag:#ffd84d; --danger:#b42318;
+  --tag:#ffd84d; --danger:#b42318; --warn:#9a4a05;
   --r:14px; --fs:17px;
 }
 *{box-sizing:border-box}
@@ -78,6 +78,18 @@ h2{font-size:1.15rem;margin:22px 0 10px}
 .feat{background:var(--green);color:#fff;font-weight:800;border-radius:6px;padding:2px 8px;font-size:.8rem;white-space:nowrap}
 .dept.featd{background:var(--green);border-color:var(--green);color:#fff;grid-column:1/-1;flex-direction:row;align-items:center;gap:14px;min-height:0}
 .dept.featd span{color:#e7f3ec}
+.entries{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:14px;margin:6px 0 8px}
+.entry{border-radius:18px;padding:22px 20px;text-align:left;display:grid;grid-template-columns:auto 1fr auto;gap:6px 16px;align-items:center;border:2px solid var(--line);background:#fff}
+.entry .ic{font-size:2.6rem;line-height:1;grid-row:span 2}
+.entry b{font-size:1.3rem;line-height:1.2}
+.entry .sub{font-size:.95rem;color:var(--ink-2);grid-column:2}
+.entry .go{grid-row:1/span 2;grid-column:3;font-size:1.6rem;opacity:.6}
+.entry .n{display:inline-block;margin-left:6px;font-size:.85rem;font-weight:700;border-radius:999px;padding:2px 10px;background:var(--bg);color:var(--ink-2);vertical-align:middle}
+.entry.f{background:var(--green);border-color:var(--green);color:#fff}
+.entry.f .sub{color:#d6ecdf}.entry.f .n{background:rgba(255,255,255,.18);color:#fff}
+.entry.a .sub{color:var(--warn)}
+.maybe{font-size:.75rem;color:var(--warn);background:#fff4e5;border-radius:6px;padding:2px 7px;white-space:nowrap}
+.allnote{background:#fff4e5;color:var(--warn);border-radius:10px;padding:10px 12px;font-size:.9rem;margin:6px 0 12px}
 .new{position:absolute;top:8px;left:8px;background:var(--danger);color:#fff;font-size:.7rem;font-weight:800;border-radius:6px;padding:2px 6px}
 .actions{display:flex;justify-content:flex-end;margin-top:auto;padding-top:6px}
 .add{background:var(--green);color:#fff;border:0;border-radius:999px;padding:9px 16px;font-weight:700;font-size:.92rem}
@@ -182,7 +194,7 @@ const T = {
     orderNo:"Order No. (optional)",date:"Date",makePdf:"Create order form (PDF)",share:"Share PDF",download:"Download PDF",
     preview:"Order form preview",lines:"lines",cases:"total qty",clear:"Clear list",confirmClear:"Remove all items from the order list?",
     noShare:"Sharing isn’t supported here — the PDF was downloaded instead.",language:"Language",
-    tip:"Tip: tell us the yellow item number when ordering.",newItem:"NEW",featured:"Featured",featNote:"Well stocked in Calgary",featOnly:"Featured only",
+    tip:"Tip: tell us the yellow item number when ordering.",newItem:"NEW",featured:"Featured",featNote:"Well stocked in Calgary",featOnly:"Featured only",featTitle:"Calgary Featured",featSub:"Well stocked",allProducts:"All products",allNote:"May need transfer / not always in stock",maybe:"May need transfer",start:"Start here",
     hint:"Prices are confirmed by our office. This list is not an order until we receive it.",
     alsoIn:"Also in",qty:"Qty",textSize:"Text size",back:"Back"},
   zh_hant: {sub:"產品目錄",search:"搜尋品名、產品編號或品牌…",browse:"按部門瀏覽",all:"全部",items:"項",
@@ -194,7 +206,7 @@ const T = {
     orderNo:"訂單編號（可留空）",date:"日期",makePdf:"生成訂貨單（PDF）",share:"分享 PDF",download:"下載 PDF",
     preview:"訂貨單預覽",lines:"項",cases:"總數量",clear:"清空",confirmClear:"確定要清空訂貨單嗎？",
     noShare:"此裝置不支援分享，已改為下載 PDF。",language:"語言",
-    tip:"提示：下單時請提供黃色的產品編號。",newItem:"新品",featured:"精選",featNote:"Calgary 現貨充足",featOnly:"只看精選",
+    tip:"提示：下單時請提供黃色的產品編號。",newItem:"新品",featured:"精選",featNote:"Calgary 現貨充足",featOnly:"只看精選",featTitle:"Calgary 精選",featSub:"貨源充足",allProducts:"所有產品",allNote:"可能需要調貨／未必有貨",maybe:"可能需調貨",start:"請選擇",
     hint:"價格以公司確認為準。訂貨單送達我們後才算正式下單。",
     alsoIn:"亦見於",qty:"數量",textSize:"字體大小",back:"返回"},
   zh_hans: {sub:"产品目录",search:"搜索品名、产品编号或品牌…",browse:"按部门浏览",all:"全部",items:"项",
@@ -206,7 +218,7 @@ const T = {
     orderNo:"订单编号（可留空）",date:"日期",makePdf:"生成订货单（PDF）",share:"分享 PDF",download:"下载 PDF",
     preview:"订货单预览",lines:"项",cases:"总数量",clear:"清空",confirmClear:"确定要清空订货单吗？",
     noShare:"此设备不支持分享，已改为下载 PDF。",language:"语言",
-    tip:"提示：下单时请提供黄色的产品编号。",newItem:"新品",featured:"精选",featNote:"Calgary 现货充足",featOnly:"只看精选",
+    tip:"提示：下单时请提供黄色的产品编号。",newItem:"新品",featured:"精选",featNote:"Calgary 现货充足",featOnly:"只看精选",featTitle:"Calgary 精选",featSub:"货源充足",allProducts:"所有产品",allNote:"可能需要调货／未必有货",maybe:"可能需调货",start:"请选择",
     hint:"价格以公司确认为准。订货单送达我们后才算正式下单。",
     alsoIn:"也见于",qty:"数量",textSize:"字体大小",back:"返回"},
   vi: {sub:"Danh mục sản phẩm",search:"Tìm tên, mã hàng hoặc thương hiệu…",browse:"Xem theo ngành hàng",all:"Tất cả",items:"mặt hàng",
@@ -218,7 +230,7 @@ const T = {
     orderNo:"Số đơn hàng (có thể để trống)",date:"Ngày",makePdf:"Tạo phiếu đặt hàng (PDF)",share:"Chia sẻ PDF",download:"Tải PDF",
     preview:"Xem trước phiếu đặt hàng",lines:"dòng",cases:"tổng số lượng",clear:"Xóa hết",confirmClear:"Xóa tất cả mặt hàng khỏi phiếu?",
     noShare:"Thiết bị không hỗ trợ chia sẻ — đã tải PDF xuống.",language:"Ngôn ngữ",
-    tip:"Mẹo: khi đặt hàng, hãy cho chúng tôi biết mã hàng màu vàng.",newItem:"MỚI",featured:"Chọn lọc",featNote:"Có sẵn nhiều tại Calgary",featOnly:"Chỉ hàng chọn lọc",
+    tip:"Mẹo: khi đặt hàng, hãy cho chúng tôi biết mã hàng màu vàng.",newItem:"MỚI",featured:"Chọn lọc",featNote:"Có sẵn nhiều tại Calgary",featOnly:"Chỉ hàng chọn lọc",featTitle:"Hàng chọn lọc Calgary",featSub:"Luôn có sẵn",allProducts:"Tất cả sản phẩm",allNote:"Có thể cần điều hàng / không phải lúc nào cũng có",maybe:"Có thể cần điều hàng",start:"Chọn danh mục",
     hint:"Giá do văn phòng xác nhận. Đơn hàng chỉ có hiệu lực khi chúng tôi nhận được phiếu này.",
     alsoIn:"Cũng có trong",qty:"SL",textSize:"Cỡ chữ",back:"Quay lại"}
 };
@@ -329,7 +341,7 @@ function productCard(p){
     ${img}
     <div class="body">
       <div class="name">${esc(pname(p))}</div>${second}
-      <div class="tagrow"><span class="sku">#${esc(p.sku)}</span>${p.feat ? `<span class="feat">⭐ ${t("featured")}</span>` : ""}<span class="code">${esc(p.description)}</span></div>
+      <div class="tagrow"><span class="sku">#${esc(p.sku)}</span>${p.feat ? `<span class="feat">⭐ ${t("featured")}</span>` : `<span class="maybe">${t("maybe")}</span>`}<span class="code">${esc(p.description)}</span></div>
       <div class="meta">${meta}</div>
       <div class="actions">${qtyControl(p.sku, q)}</div>
     </div></article>`;
@@ -349,17 +361,25 @@ function renderList(items, emptyMsg){
 }
 
 function viewHome(){
+  const nf = DB.products.filter(p => p.feat).length, na = DB.products.length;
+  const news = DB.products.filter(p => p.is_new === "Y");
+  return `<h2 style="margin-top:4px">${t("start")}</h2>
+    <div class="entries">
+      ${nf ? `<button class="entry f" onclick="go('#featured')"><span class="ic">⭐</span><b>${t("featTitle")}<span class="n">${nf}</span></b><span class="sub">✓ ${t("featSub")}</span><span class="go">›</span></button>` : ""}
+      <button class="entry a" onclick="go('#all')"><span class="ic">📦</span><b>${t("allProducts")}<span class="n">${na}</span></b><span class="sub">${t("allNote")}</span><span class="go">›</span></button>
+    </div>
+    ${news.length ? `<h2>✨ ${t("newItem")}</h2>${renderList(news)}` : ""}
+    <p class="note" style="margin-top:24px">💡 ${t("tip")}</p>`;
+}
+function viewAll(){
   const depts = DB.groups.map(g => {
     const n = DB.cats.filter(c => c.group === g.id).reduce((s, c) => s + c.count, 0);
     return `<button class="dept" onclick="go('#g-${g.id}')"><span class="em">${g.icon}</span><b>${esc(cname(g))}</b><span>${n} ${t("items")}</span></button>`;
   }).join("");
-  const news = DB.products.filter(p => p.is_new === "Y");
-  const nf = DB.products.filter(p => p.feat).length;
-  const featTile = nf ? `<button class="dept featd" onclick="go('#featured')"><span class="em">⭐</span><div><b>${t("featured")}</b><br><span>${t("featNote")} · ${nf} ${t("items")}</span></div></button>` : "";
-  return `<h2 style="margin-top:4px">${t("browse")}</h2><div class="depts">${featTile}${depts}</div>
-    ${news.length ? `<h2>✨ ${t("newItem")}</h2>${renderList(news)}` : ""}
-    ${DB.groups.map(g => `<h2>${g.icon} ${esc(cname(g))}</h2>${catGrid(DB.cats.filter(c => c.group === g.id))}`).join("")}
-    <p class="note" style="margin-top:24px">💡 ${t("tip")}</p>`;
+  return `<div class="crumbs"><button onclick="go('#home')">${t("home")}</button>›</div>
+    <h1>📦 ${t("allProducts")}</h1><p class="allnote">ℹ️ ${t("allNote")} · ⭐ ${t("featured")} = ${t("featSub")}</p>
+    <h2 style="margin-top:4px">${t("browse")}</h2><div class="depts">${depts}</div>
+    ${DB.groups.map(g => `<h2>${g.icon} ${esc(cname(g))}</h2>${catGrid(DB.cats.filter(c => c.group === g.id))}`).join("")}`;
 }
 function catGrid(cats){
   return `<div class="cats">${cats.filter(c => c.count).map(c => `<button class="cat" onclick="go('#c-${c.id}')">
@@ -368,7 +388,7 @@ function catGrid(cats){
 }
 function viewGroup(id){
   const g = DB.groupById[id]; if (!g) return viewHome();
-  return `<div class="crumbs"><button onclick="go('#home')">${t("home")}</button>›</div>
+  return `<div class="crumbs"><button onclick="go('#home')">${t("home")}</button>›<button onclick="go('#all')">${t("allProducts")}</button>›</div>
     <h1>${g.icon} ${esc(cname(g))}</h1>${catGrid(DB.cats.filter(c => c.group === id))}`;
 }
 let brandFilter = "", featOnly = false;
@@ -389,7 +409,7 @@ function viewFeatured(){
       <div class="list">${items.map(productCard).join("")}</div>`;
   }).join("");
   return `<div class="crumbs"><button onclick="go('#home')">${t("home")}</button>›</div>
-    <h1>⭐ ${t("featured")}</h1><p class="muted" style="margin:0 0 10px">${t("featNote")} · ${all.length} ${t("items")}</p>${chips}${sections}`;
+    <h1>⭐ ${t("featTitle")}</h1><p class="muted" style="margin:0 0 10px">✓ ${t("featSub")} · ${all.length} ${t("items")}</p>${chips}${sections}`;
 }
 function viewCat(id){
   const c = DB.catById[id]; if (!c) return viewHome();
@@ -403,7 +423,7 @@ function viewCat(id){
   items = featFirst(items);
   const featChip = hasFeat || featOnly ? `<button class="chip ${featOnly ? "on" : ""}" data-featonly="1">⭐ ${t("featOnly")}</button>` : "";
   const chips = brands.length > 1 || featChip ? `<div class="chips">${featChip}${brands.length > 1 ? `<button class="chip ${brandFilter ? "" : "on"}" data-brand="">${t("all")}</button>${brands.map(b => `<button class="chip ${b === brandFilter ? "on" : ""}" data-brand="${esc(b)}">${esc(b)}</button>`).join("")}` : ""}</div>` : "";
-  return `<div class="crumbs"><button onclick="go('#home')">${t("home")}</button>›<button onclick="go('#g-${g.id}')">${esc(cname(g))}</button>›</div>
+  return `<div class="crumbs"><button onclick="go('#home')">${t("home")}</button>›<button onclick="go('#all')">${t("allProducts")}</button>›<button onclick="go('#g-${g.id}')">${esc(cname(g))}</button>›</div>
     <h1>${esc(cname(c))}</h1><p class="muted" style="margin:0 0 10px">${lang === "en" ? "" : esc(c.name_en) + " · "}${items.length} ${t("items")}</p>
     ${chips}${renderList(items)}`;
 }
@@ -472,6 +492,7 @@ function route(){
     if (h.startsWith("#g-")) html = viewGroup(h.slice(3));
     else if (h.startsWith("#c-")) html = viewCat(h.slice(3));
     else if (h === "#featured") html = viewFeatured();
+    else if (h === "#all") html = viewAll();
     else if (h === "#cart") { html = viewCart(); if (Object.keys(cart).length){ bb.classList.remove("hidden"); $("#bottomin").innerHTML = `<button class="primary" id="mkpdf">📄 ${t("makePdf")}</button>`; } }
     else html = viewHome();
   }
