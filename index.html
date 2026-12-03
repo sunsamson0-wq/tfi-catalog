@@ -59,6 +59,7 @@ h2{font-size:1.15rem;margin:22px 0 10px}
 .chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}
 .chips::-webkit-scrollbar{display:none}
 .chip{flex:none;border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 14px;font-size:.88rem;white-space:nowrap}
+.fsec{border-top:1px solid var(--line);padding-top:16px}
 .chip.on{background:var(--green);border-color:var(--green);color:#fff}
 
 /* ---------- product cards ---------- */
@@ -372,11 +373,23 @@ function viewGroup(id){
 }
 let brandFilter = "", featOnly = false;
 const featFirst = list => list.slice().sort((a, b) => (b.feat - a.feat) || (a.i - b.i));
+let featGroup = "";
 function viewFeatured(){
-  const order = Object.fromEntries(DB.cats.map((c, i) => [c.id, i]));
-  const items = DB.products.filter(p => p.feat).sort((a, b) => (order[a.category] ?? 999) - (order[b.category] ?? 999) || a.i - b.i);
+  const all = DB.products.filter(p => p.feat);
+  const groupOf = p => (DB.catById[p.category] || {}).group;
+  const groups = DB.groups.filter(g => all.some(p => groupOf(p) === g.id));
+  if (featGroup && !groups.some(g => g.id === featGroup)) featGroup = "";
+  const chips = `<div class="chips"><button class="chip ${featGroup ? "" : "on"}" data-featgroup="">${t("all")} (${all.length})</button>${groups.map(g =>
+    `<button class="chip ${g.id === featGroup ? "on" : ""}" data-featgroup="${g.id}">${g.icon} ${esc(cname(g))} (${all.filter(p => groupOf(p) === g.id).length})</button>`).join("")}</div>`;
+  const sections = DB.cats.filter(c => !featGroup || c.group === featGroup).map(c => {
+    const items = all.filter(p => p.category === c.id);
+    if (!items.length) return "";
+    const g = DB.groupById[c.group];
+    return `<h2 class="fsec">${g ? g.icon : ""} ${esc(cname(c))} <span class="muted" style="font-weight:400;font-size:.85rem">· ${items.length} ${t("items")}</span></h2>
+      <div class="list">${items.map(productCard).join("")}</div>`;
+  }).join("");
   return `<div class="crumbs"><button onclick="go('#home')">${t("home")}</button>›</div>
-    <h1>⭐ ${t("featured")}</h1><p class="muted" style="margin:0 0 10px">${t("featNote")} · ${items.length} ${t("items")}</p>${renderList(items)}`;
+    <h1>⭐ ${t("featured")}</h1><p class="muted" style="margin:0 0 10px">${t("featNote")} · ${all.length} ${t("items")}</p>${chips}${sections}`;
 }
 function viewCat(id){
   const c = DB.catById[id]; if (!c) return viewHome();
@@ -476,6 +489,7 @@ document.addEventListener("click", e => {
   if (d.inc){ cart[d.inc] = (+cart[d.inc] || 0) + 1; saveCart(); refreshCard(d.inc); return; }
   if (d.dec){ const v = (+cart[d.dec] || 0) - 1; if (v <= 0) delete cart[d.dec]; else cart[d.dec] = v; saveCart(); if (location.hash === "#cart" && !cart[d.dec]) route(); else refreshCard(d.dec); return; }
   if (d.rm){ delete cart[d.rm]; saveCart(); route(); return; }
+  if (d.featgroup !== undefined){ featGroup = d.featgroup; route(); window.scrollTo(0, 0); return; }
   if (d.featonly){ featOnly = !featOnly; shown = 40; route(); return; }
   if (d.brand !== undefined){ brandFilter = d.brand; shown = 40; route(); return; }
   if (el.id === "more"){ shown += 60; route(); return; }
@@ -501,7 +515,7 @@ $("#qclr").onclick = () => { $("#q").value = ""; searchQ = ""; go("#home"); };
 $("#langbtn").onclick = () => openSheet(`<button class="close" onclick="closeSheet()">✕</button><h2 style="margin-top:4px">🌐 ${t("language")}</h2>
   <div class="langs">${LANGS.map(l => `<button class="${l.id === lang ? "on" : ""}" onclick="setLang('${l.id}')">${l.label}</button>`).join("")}</div>`);
 $("#textsize").onclick = () => setFs(fs >= 21 ? 15 : fs + 2);
-window.addEventListener("hashchange", () => { closeSheet(); shown = 40; brandFilter = ""; featOnly = false; route(); window.scrollTo(0, 0); });
+window.addEventListener("hashchange", () => { closeSheet(); shown = 40; brandFilter = ""; featOnly = false; featGroup = ""; route(); window.scrollTo(0, 0); });
 function setLang(l){ lang = l; LS.set("lang", l); applyLang(); closeSheet(); route(); }
 
 function openSheet(html){
