@@ -1,4 +1,4 @@
-id,group,order,name_en,name_zh_hant,name_zh_hans,name_vi,keywords
+﻿id,group,order,name_en,name_zh_hant,name_zh_hans,name_vi,keywords
 black-tiger,shrimp,1,Black Tiger Shrimp,黑虎蝦,黑虎虾,Tôm sú,"tiger prawn,草蝦,斑節蝦,老虎蝦,tôm hùm sú,tom su"
 white-shrimp,shrimp,2,White Shrimp,白蝦,白虾,Tôm thẻ chân trắng,"vannamei,whiteleg,南美白蝦,白對蝦,蝦仁,tom the"
 nobashi,shrimp,3,Nobashi Shrimp,延伸蝦（天婦羅蝦）,延伸虾（天妇罗虾）,Tôm Nobashi,"tempura shrimp,拉直蝦,天婦羅"
@@ -46,3 +46,6 @@ confectionery,sweets,1,"Bakery, Snacks & Sweets",糕點、餅乾及零食,糕点
 ice-bars,sweets,2,Ice Bars & Frozen Desserts,冰棒及雪糕甜品,冰棒及冰淇淋甜品,Kem que & tráng miệng đông lạnh,"ice cream,popsicle,雪糕,冰淇淋,雪條,kem"
 drinks,sweets,3,"Drinks, Tea & Instant Coffee",飲品、茶及即溶咖啡,饮品、茶及速溶咖啡,"Đồ uống, trà & cà phê hòa tan","coffee,咖啡,tea,茶,plum juice,酸梅,ca phe,tra"
 seafood-snacks,sweets,4,Seafood Snacks,海鮮零食,海鲜零食,Snack hải sản,"squid snack,魷魚絲,零食,snack muc"
+meat-poultry,meat,1,"Duck, Goose, Chicken & Tripe",鴨、鵝、雞及牛肚,鸭、鹅、鸡及牛肚,"Vịt, ngỗng, gà & lòng bò","poultry,meat,duck,goose,chicken,tripe,家禽,鴨,鵝,雞,牛肚,vịt,ngỗng,gà"
+sea-cucumber,shellfish,13,Sea Cucumber,海參,海参,Hải sâm,"sea cucumber,海参,北極參,hai sam"
+dry-goods,pantry,6,"Dry Goods, Nuts & Baking",乾貨、果仁及烘焙材料,干货、坚果及烘焙材料,"Đồ khô, hạt & nguyên liệu làm bánh","dried,nuts,starch,baking,乾貨,干货,果仁,坚果,澱粉,烘焙,đồ khô,hạt,bột"

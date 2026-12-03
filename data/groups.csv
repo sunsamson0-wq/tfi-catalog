@@ -1,7 +1,8 @@
-id,order,icon,name_en,name_zh_hant,name_zh_hans,name_vi
+﻿id,order,icon,name_en,name_zh_hant,name_zh_hans,name_vi
 shrimp,1,🦐,Shrimp & Prawns,蝦,虾,Tôm
 fish,2,🐟,Fish,魚類,鱼类,Cá
 shellfish,3,🦀,"Squid, Crab & Shellfish",魷魚、蟹及貝類,鱿鱼、蟹及贝类,"Mực, cua & hải sản có vỏ"
 ready,4,🥟,Dim Sum & Ready Meals,點心及即食,点心及即食,Dim sum & món ăn sẵn
 pantry,5,🍚,"Rice, Noodles & Sauces",米、麵及醬料,米、面及酱料,"Gạo, mì & nước chấm"
 sweets,6,🍡,"Snacks, Desserts & Drinks",零食、甜品及飲品,零食、甜品及饮品,"Bánh kẹo, tráng miệng & đồ uống"
+meat,3.5,🍗,Meat & Poultry,肉類及家禽,肉类及家禽,Thịt & gia cầm
