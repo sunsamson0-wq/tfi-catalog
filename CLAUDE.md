@@ -35,7 +35,7 @@ image, active (N = hidden), is_new (Y), featured (Y), catalog_page`
   「以短信發送訂單」 opens the phone's SMS app to `CONFIG.orderSms` (+1 437-363-1533) with the order text filled in —
   the customer still taps Send (web pages cannot send SMS silently). iOS uses `sms:NUM&body=`, Android `sms:NUM?body=`;
   computers get a copy box instead. A smaller PDF button remains.
-- Cart note: 「我們收到訂貨單後，會致電與您確認，並提供最新報價。」
+- Cart page opens with a large notice: 「先詢價，後下單 — 選好想要的貨品並發送給我們，我們會以電話或訊息為您提供最新報價，經您確認後才會正式下單。」
 - Order form PDF mirrors TFI's paper form (Letter landscape, 12 rows/page): Product No, Qty, Brand, Description, Pack, price columns left blank, Office Use.
 
 ## Checking changes
