@@ -1,0 +1,39 @@
+# TFI Foods online product catalog
+
+Static website (GitHub Pages) for TFI Foods' Calgary customers (restaurant / grocery owners) to browse
+products, build an order list and share an order-form PDF from their phone. No ordering backend.
+
+- Live site: https://sunsamson0-wq.github.io/tfi-catalog/
+- Admin page (owner only, GitHub token login): https://sunsamson0-wq.github.io/tfi-catalog/admin.html
+- Pushing to `main` redeploys the site in ~1–2 minutes. The owner talks to Claude in Traditional Chinese.
+
+## Files
+- `index.html` — the whole customer site (vanilla JS, no build step). Company info for the order form is in `CONFIG` at the top.
+- `admin.html` — database editor; commits `data/products.csv` and photos straight to GitHub via the API (one commit per publish).
+- `data/products.csv` — **the database** (UTF-8 with BOM, CRLF). One row per SKU.
+- `data/categories.csv`, `data/groups.csv` — categories and departments, names in 4 languages + search keywords.
+- `img/catalog/` — photos cut from the 2023–2024 PDF catalog; `img/products/<SKU>.jpg` — photos added later.
+- `vendor/jspdf.umd.min.js` — PDF generation (order form is drawn on a canvas so CJK/Vietnamese render).
+- `tools/update.py` — links `img/products/<SKU>.*` photos and fills missing names via the Claude API; also builds `dist/` (git-ignored single-file version).
+- `.github/workflows/translate.yml` — runs `tools/update.py` on pushes that touch the CSV (needs repo secret `ANTHROPIC_API_KEY`).
+- `tools/extract_pdf.py`, `tools/make_initial_csv.py` — one-off scripts used to build the first CSV from the PDF.
+
+## products.csv columns
+`sku, category, also_in (;-separated category ids), brand, description (original catalog code, printed on the order form),
+pack, size, sell_unit (KG/LB/PC/CS), name_en, name_zh_hant, name_zh_hans, name_vi, keywords (alt names, any language),
+image, active (N = hidden), is_new (Y), featured (Y), catalog_page`
+
+## Product decisions (keep these)
+- Every card shows the localized name, the English name, the yellow SKU tag and the catalog code, in every language.
+- Home page has two entries: **⭐ Calgary 精選** (`featured=Y`, well stocked, 122 SKUs from the Calgary price list)
+  and **📦 所有產品** (may need transfer). Non-featured cards show an orange 「可能需調貨」 tag; featured sort first.
+- Discontinued items are hidden with `active=N`, not deleted.
+- Fish with several Chinese names: main name first, alternative in brackets, e.g. 羅非魚（鯽魚）; other names go in `keywords`.
+- Simplified Chinese uses Mainland terms (巧克力, 草莓, 金枪鱼, 酱油); Traditional uses HK/Canadian grocer terms.
+- Prices are never put in the CSV — the repo is public.
+- Order form PDF mirrors TFI's paper form (Letter landscape, 12 rows/page): Product No, Qty, Brand, Description, Pack, price columns left blank, Office Use.
+
+## Checking changes
+Open `index.html` through a local server (`python3 -m http.server`, then http://localhost:8000) — the site fetches the CSVs,
+so opening the file directly shows a load error. `python3 tools/build_standalone.py` builds `dist/tfi-catalog-standalone.html`
+that works without a server.
