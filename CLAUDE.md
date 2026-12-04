@@ -1,7 +1,8 @@
 # TFI Foods online product catalog
 
 Static website (GitHub Pages) for TFI Foods' Calgary customers (restaurant / grocery owners) to browse
-products, build an order list and share an order-form PDF from their phone. No ordering backend.
+products, build an order list and send it (WhatsApp / SMS / WeChat) or share an order-form PDF from their phone.
+Orders are numbered and logged to a Google Sheet through a Google Apps Script web app (`tools/google-apps-script/Code.gs`).
 
 - Live site: https://sunsamson0-wq.github.io/tfi-catalog/
 - Admin page (owner only, GitHub token login): https://sunsamson0-wq.github.io/tfi-catalog/admin.html
@@ -13,7 +14,8 @@ products, build an order list and share an order-form PDF from their phone. No o
 - `data/products.csv` — **the database** (UTF-8 with BOM, CRLF). One row per SKU.
 - `data/descriptions.csv` — shared product descriptions (key, zh_hant, zh_hans, en, vi). Products point to one via `about_key`;
   the same product in other sizes/packs/grades shares the key (`tools/about_keys.py`). Shown in the product detail view.
-- `data/settings.json` — `showDescriptions` switch (admin page checkbox) that shows/hides all product and category descriptions.
+- `data/settings.json` — `showDescriptions` switch (shows/hides all descriptions) plus order settings `orderApi`, `whatsapp`, `wechatId`.
+- `tools/google-apps-script/Code.gs` — order backend pasted into the Google Sheet's Apps Script (actions create / ping / list / get / update).
 - `data/categories.csv`, `data/groups.csv` — categories and departments, names in 4 languages + search keywords; categories also carry a selling-point description (`desc_*`).
 - `img/catalog/` — photos cut from the 2023–2024 PDF catalog; `img/products/<SKU>.jpg` — photos added later.
 - `vendor/jspdf.umd.min.js` — PDF generation (order form is drawn on a canvas so CJK/Vietnamese render).
@@ -39,10 +41,17 @@ image, active (N = hidden), is_new (Y), featured (Y), promo (Y = home-page 特�
 - Peeled & deveined shrimp (P/D, CPD) are named 蝦仁 (e.g. 白蝦仁 單凍), not 去殼去腸; 去殼去腸 stays only as a search keyword.
 - Simplified Chinese uses Mainland terms (巧克力, 草莓, 金枪鱼, 酱油); Traditional uses HK/Canadian grocer terms.
 - Prices are never put in the CSV — the repo is public.
-- Ordering: the cart asks only for store name, address, contact person and phone (all required). The main button
-  「以短信發送訂單」 opens the phone's SMS app to `CONFIG.orderSms` (+1 437-363-1533) with the order text filled in —
-  the customer still taps Send (web pages cannot send SMS silently). iOS uses `sms:NUM&body=`, Android `sms:NUM?body=`;
-  computers get a copy box instead. A smaller PDF button remains.
+- Ordering: the cart asks only for store name, address, contact person and phone (all required). 「📤 發送訂單」 opens a
+  chooser: 🟢 WhatsApp (`wa.me/<settings.whatsapp>`, opened from a big green button tap so the page stays), 💬 SMS to
+  `CONFIG.orderSms` (iOS `sms:NUM&body=`, Android `?body=`), 💚 WeChat (only when `settings.wechatId` is set: WeChat cannot
+  prefill, so the customer copies the order and sends it to that ID). The customer always taps Send themselves.
+- Order numbers: before opening the app the site POSTs the order to `settings.orderApi` (Apps Script `/exec` URL, text/plain,
+  no key) which appends a row to the "Orders" sheet and returns `TFIyyMMdd-NNN` (daily sequence). If that fails or is not set,
+  a local number `TFIyyMMdd-Whhmmss` is used so ordering never breaks. The number is shown big and put at the top of the message.
+- Admin 「📋 訂單」 tab: list/search orders, edit status, A/C No., P.O., carrier, delivery date, office notes, lines with
+  price/unit/amount; saves back to the sheet (`update`). Admin actions need the ADMIN_KEY set in the script's Script Properties.
+  「WhatsApp 報價給客戶」 sends the priced quote to the customer's phone. Prices live only in the private Google Sheet.
+  「⚙️ 訂單設定」 edits orderApi / whatsapp / wechatId in `data/settings.json` (published with the next 發佈).
 - Cart page opens with a large notice: 「先詢價，後下單 — 選好想要的貨品並發送給我們，我們會以電話或訊息為您提供最新報價，經您確認後才會正式下單。」
 - Order form PDF mirrors TFI's paper form (Letter landscape, 12 rows/page): Product No, Qty, Brand, Description, Pack, price columns left blank, Office Use.
 

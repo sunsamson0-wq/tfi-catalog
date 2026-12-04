@@ -72,6 +72,17 @@ tr.dirty td:first-child{box-shadow:inset 4px 0 0 var(--tag)}
 .foot .msg{flex:1;font-size:.9rem}
 .note{background:var(--soft);color:var(--green);border-radius:10px;padding:10px 12px;font-size:.88rem}
 .err{background:#fdecea;color:var(--danger);border-radius:10px;padding:10px 12px;font-size:.88rem}
+.tabs{display:flex;gap:8px;margin-bottom:14px}
+.tab{border:2px solid var(--line);background:#fff;border-radius:999px;padding:9px 18px;font-weight:700}
+.tab.on{background:var(--green);border-color:var(--green);color:#fff}
+.st{display:inline-block;border-radius:999px;padding:2px 10px;font-size:.78rem;font-weight:700;white-space:nowrap}
+.st-新訂單{background:#fff3cd;color:#8a5a00}.st-已報價{background:#e7eefc;color:#1d4ed8}.st-已確認{background:var(--soft);color:var(--green)}
+.st-已送貨{background:#eee;color:#444}.st-已取消{background:#fdecea;color:var(--danger)}
+.lines{width:100%;border-collapse:collapse;font-size:.9rem}
+.lines th,.lines td{padding:6px;border-bottom:1px solid var(--line);vertical-align:middle}
+.lines input,.lines select{padding:7px;font-size:15px}
+.lines .num{width:84px}.lines .qty{width:64px}
+.tot{font-size:1.2rem;font-weight:800;text-align:right;margin-top:8px}
 .toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:#1b1f1d;color:#fff;padding:10px 16px;border-radius:999px;z-index:60;font-size:.9rem;opacity:0;transition:opacity .2s;pointer-events:none;max-width:92vw;text-align:center}
 .toast.show{opacity:1}
 ol{padding-left:20px;margin:6px 0}
@@ -108,6 +119,20 @@ ol li{margin:4px 0}
       </ol>
       <p class="hint">這個金鑰只能修改 tfi-catalog 這一個 repo。不要把它告訴別人；如懷疑外洩，可在同一頁面刪除並重新建立。</p>
     </details>
+  </section>
+
+  <div class="tabs hidden" id="tabs"><button class="tab on" data-tab="products">📦 產品資料庫</button><button class="tab" data-tab="orders">🧾 訂單</button></div>
+
+  <!-- ========== ORDERS ========== -->
+  <section id="orders" class="hidden">
+    <div class="tools">
+      <input type="search" id="oq" placeholder="搜尋單號、店名、聯絡人、電話、客戶編號、SKU…">
+      <select id="ost" style="flex:0 1 160px;width:auto"><option value="">全部狀態</option><option>新訂單</option><option>已報價</option><option>已確認</option><option>已送貨</option><option>已取消</option></select>
+      <button class="btn alt" id="oreload">↻ 重新整理</button>
+      <button class="btn alt" id="osettings">⚙️ 訂單設定</button>
+    </div>
+    <div class="stats" id="ostats"></div>
+    <div id="obody"></div>
   </section>
 
   <!-- ========== EDITOR ========== -->
@@ -395,6 +420,156 @@ function openCatEditor(id){
   };
 }
 
+/* ---------------- orders (Google Sheet via Apps Script) ---------------- */
+const STATUSES = ["新訂單", "已報價", "已確認", "已送貨", "已取消"];
+const UNITS = [["CS", "箱 CS"], ["LB", "磅 LB"], ["KG", "公斤 KG"], ["PC", "件 PC"]];
+let orderKey = LS.get("orderKey", ""), orders = [];
+const curSettings = () => settingsChanged || settings;
+async function api(body){
+  const url = curSettings().orderApi; if (!url) throw new Error("尚未設定訂單系統");
+  const r = await fetch(url, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ ...body, key: orderKey }) });
+  const j = await r.json(); if (!j.ok) { const e = new Error(j.error === "unauthorized" ? "訂單管理密碼不正確" : j.error); e.code = j.error; throw e; }
+  return j;
+}
+function showTab(t){
+  document.querySelectorAll(".tab").forEach(b => b.classList.toggle("on", b.dataset.tab === t));
+  $("#app").classList.toggle("hidden", t !== "products"); $("#orders").classList.toggle("hidden", t !== "orders");
+  if (t === "orders") loadOrders();
+}
+function orderSetupHtml(){
+  return `<div class="panel"><h2>設定訂單系統（只需做一次，大約 5 分鐘）</h2>
+    <ol>
+      <li>打開 <a href="https://sheets.new" target="_blank" rel="noopener">sheets.new</a> 建立一個新的 Google 表格，命名為「TFI 訂單」。</li>
+      <li>在表格選單按 <b>擴充功能 → Apps Script</b>，刪除原有內容，貼上 GitHub 上 <a href="https://github.com/${esc(repo)}/blob/main/tools/google-apps-script/Code.gs" target="_blank" rel="noopener">tools/google-apps-script/Code.gs</a> 的全部內容，按儲存。</li>
+      <li>左邊按 <b>⚙️ 專案設定 → 指令碼屬性 → 新增</b>：屬性名稱填 <code>ADMIN_KEY</code>，值填一個你自己的「訂單管理密碼」。</li>
+      <li>右上角按 <b>部署 → 新增部署作業</b> → 類型選「網頁應用程式」→ 執行身分「我」、存取權「所有人」→ 部署，按指示授權。</li>
+      <li>複製「網頁應用程式網址」（以 <code>/exec</code> 結尾），按下面的「⚙️ 訂單設定」貼上並發佈。</li>
+    </ol>
+    <p class="hint">客戶只能新增訂單；查看和修改訂單需要你的訂單管理密碼。</p>
+    <button class="btn" onclick="document.getElementById('osettings').click()">⚙️ 訂單設定</button></div>`;
+}
+async function loadOrders(){
+  const body = $("#obody");
+  if (!curSettings().orderApi){ $("#ostats").textContent = ""; body.innerHTML = orderSetupHtml(); return; }
+  if (!orderKey){
+    body.innerHTML = `<div class="panel"><h2>輸入訂單管理密碼</h2><p class="hint">就是你在 Google Apps Script 設定的 ADMIN_KEY，只會存在這部裝置。</p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap"><input type="password" id="okey" style="flex:1 1 220px"><button class="btn" id="okeyGo">確定</button></div><div id="okeyErr" class="err hidden" style="margin-top:10px"></div></div>`;
+    $("#okeyGo").onclick = async () => { orderKey = $("#okey").value.trim(); try { await api({ action: "ping" }); LS.set("orderKey", orderKey); loadOrders(); } catch (e) { orderKey = ""; $("#okeyErr").textContent = e.message; $("#okeyErr").classList.remove("hidden"); } };
+    return;
+  }
+  $("#ostats").textContent = "載入中…";
+  try {
+    const j = await api({ action: "list", q: $("#oq").value.trim(), status: $("#ost").value });
+    orders = j.orders;
+    $("#ostats").textContent = `共 ${j.total} 張訂單` + (j.total > orders.length ? `（顯示最新 ${orders.length} 張）` : "");
+    body.innerHTML = `<div class="scroll"><table><thead><tr><th>單號</th><th>日期</th><th>店名</th><th class="hide-sm">聯絡人／電話</th><th class="hide-sm">項數</th><th>金額</th><th>狀態</th></tr></thead><tbody>${
+      orders.map(o => `<tr class="row" data-order="${esc(o.order_no)}"><td><b>${esc(o.order_no)}</b><div class="hint">${esc(o.channel || "")}</div></td><td>${esc(o.created_at)}</td>
+        <td><b>${esc(o.store)}</b>${o.ac_no ? `<div class="hint">A/C ${esc(o.ac_no)}</div>` : ""}</td><td class="hide-sm">${esc(o.contact)}<div class="hint">${esc(o.phone)}</div></td>
+        <td class="hide-sm">${esc(o.total_lines)} 項 / ${esc(o.total_qty)} 件</td><td>${o.total_amount ? "$" + esc(o.total_amount) : "—"}</td><td><span class="st st-${esc(o.status)}">${esc(o.status)}</span></td></tr>`).join("")
+      || `<tr><td colspan="7" style="text-align:center;padding:30px;color:#888">沒有訂單</td></tr>`}</tbody></table></div>`;
+  } catch (e) {
+    if (e.code === "unauthorized"){ orderKey = ""; LS.del("orderKey"); return loadOrders(); }
+    $("#ostats").innerHTML = `<span class="err" style="display:block">載入訂單失敗：${esc(e.message)}</span>`;
+  }
+}
+function custWa(phone){ let d = String(phone || "").replace(/\D/g, ""); if (d.length === 10) d = "1" + d; return d; }
+async function openOrder(no){
+  let o; try { o = (await api({ action: "get", orderNo: no })).order; } catch (e) { toast(e.message); return; }
+  const ov = document.createElement("div"); ov.className = "overlay";
+  const f = (k, label, type) => `<label>${label}<input data-of="${k}" type="${type || "text"}" value="${esc(o[k] || "")}"></label>`;
+  let lines = o.lines.map(l => ({ ...l }));
+  const prodOpts = current().filter(r => (r.active || "").toUpperCase() !== "N").map(r => `<option value="${esc(r.sku)}">${esc(r.name_zh_hant)} · ${esc(r.pack)}</option>`).join("");
+  ov.innerHTML = `<div class="sheet" style="max-width:980px"><button class="x" data-close>✕</button>
+    <h2>訂單 <span class="sku">${esc(o.order_no)}</span></h2>
+    <p class="hint" style="margin:0 0 12px">建立於 ${esc(o.created_at)} · 經 ${esc(o.channel || "—")} 發送 · 客戶語言 ${esc(o.lang || "—")}${o.updated_at ? ` · 最後修改 ${esc(o.updated_at)}` : ""}</p>
+    <div class="grid">
+      <label>狀態<select data-of="status">${STATUSES.map(x => `<option ${x === o.status ? "selected" : ""}>${x}</option>`).join("")}</select></label>
+      ${f("ac_no", "客戶編號 A/C No.")}${f("po_no", "P.O. No.")}${f("carrier", "運輸公司 Carrier")}${f("delivery_date", "送貨日期", "date")}
+      ${f("store", "店名")}${f("contact", "聯絡人")}${f("phone", "電話")}
+      <label class="full">地址<input data-of="address" value="${esc(o.address || "")}"></label>
+      <label class="full">客戶備註<textarea data-of="customer_notes" rows="2">${esc(o.customer_notes || "")}</textarea></label>
+      <label class="full">辦公室備註（客戶看不到）<textarea data-of="office_notes" rows="2">${esc(o.office_notes || "")}</textarea></label>
+    </div>
+    <h3 style="margin:18px 0 6px">貨品及報價</h3>
+    <div class="scroll"><table class="lines"><thead><tr><th>SKU</th><th>品名</th><th>數量</th><th>單價 $</th><th>單位</th><th>金額 $</th><th></th></tr></thead><tbody id="olines"></tbody></table></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;align-items:center"><input list="oprod" id="oadd" placeholder="加入 SKU…" style="flex:0 1 200px"><datalist id="oprod">${prodOpts}</datalist><button class="btn alt" id="oaddBtn">＋ 加入貨品</button><span style="flex:1"></span><div class="tot" id="otot"></div></div>
+    <div id="oErr" class="err hidden" style="margin-top:12px"></div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px">
+      <button class="btn" id="oSave">💾 儲存</button>
+      <button class="btn alt" id="oWa">🟢 WhatsApp 報價給客戶</button>
+      <button class="btn alt" id="oCopy">📋 複製報價</button>
+      <span style="flex:1"></span><button class="btn alt" data-close>關閉</button>
+    </div></div>`;
+  document.body.appendChild(ov); document.body.style.overflow = "hidden";
+  const close = () => { ov.remove(); document.body.style.overflow = ""; };
+  ov.addEventListener("click", e => { if (e.target === ov || e.target.closest("[data-close]")) close(); });
+  const money = v => (v === "" || v == null || isNaN(v)) ? "" : (+v).toFixed(2);
+  const draw = () => {
+    ov.querySelector("#olines").innerHTML = lines.map((l, i) => `<tr data-i="${i}">
+      <td><b>${esc(l.sku)}</b></td><td>${esc(l.name || "")}<div class="hint">${esc([l.brand, l.desc, l.pack, l.size].filter(Boolean).join(" · "))}</div></td>
+      <td><input class="qty" data-l="qty" type="number" min="0" step="any" value="${esc(l.qty)}"></td>
+      <td><input class="num" data-l="price" type="number" min="0" step="0.01" value="${esc(l.price)}"></td>
+      <td><select data-l="unit">${UNITS.map(([v, lab]) => `<option value="${v}" ${(l.unit || "CS") === v ? "selected" : ""}>${lab}</option>`).join("")}</select></td>
+      <td><input class="num" data-l="amount" type="number" min="0" step="0.01" value="${esc(money(l.amount))}" title="數量 × 單價；按重量計價時可自行修改"></td>
+      <td><button class="btn alt" data-del="${i}" style="padding:6px 10px;min-height:0">✕</button></td></tr>`).join("");
+    total();
+  };
+  const total = () => { const s = lines.reduce((a, l) => a + (+l.amount || 0), 0); ov.querySelector("#otot").textContent = lines.some(l => l.amount !== "" && l.amount != null) ? `合計 $${s.toFixed(2)}` : "未報價"; };
+  draw();
+  ov.querySelector("#olines").addEventListener("input", e => {
+    const tr = e.target.closest("tr"), l = lines[+tr.dataset.i], k = e.target.dataset.l; if (!k) return;
+    l[k] = k === "unit" ? e.target.value : (e.target.value === "" ? "" : +e.target.value);
+    if (k === "unit" && !l.unit) l.unit = "CS";
+    if ((k === "qty" || k === "price") && l.price !== "" && l.qty !== ""){ l.amount = +(l.qty * l.price).toFixed(2); tr.querySelector('[data-l="amount"]').value = money(l.amount); }
+    total();
+  });
+  ov.querySelector("#olines").addEventListener("change", e => { if (e.target.dataset.l === "unit"){ lines[+e.target.closest("tr").dataset.i].unit = e.target.value; } });
+  ov.querySelector("#olines").addEventListener("click", e => { const d = e.target.closest("[data-del]"); if (d){ lines.splice(+d.dataset.del, 1); draw(); } });
+  ov.querySelector("#oaddBtn").onclick = () => {
+    const sku = ov.querySelector("#oadd").value.trim().toUpperCase(); const r = current().find(x => x.sku.toUpperCase() === sku);
+    if (!r){ toast("找不到這個 SKU"); return; }
+    lines.push({ sku: r.sku, qty: 1, name: r.name_zh_hant, brand: r.brand, desc: r.description, pack: r.pack, size: r.size, price: "", unit: "CS", amount: "" });
+    ov.querySelector("#oadd").value = ""; draw();
+  };
+  const fields = () => { const out = {}; ov.querySelectorAll("[data-of]").forEach(el => out[el.dataset.of] = el.value.trim()); lines.forEach(l => { if (!l.unit) l.unit = "CS"; }); out.lines = lines; return out; };
+  const quote = () => {
+    const fv = fields(), L = [`TFI Foods 報價 Quote — 單號 ${o.order_no}`, `店名 Store: ${fv.store}`, "------"];
+    lines.forEach((l, i) => L.push(`${i + 1}. #${l.sku} ${l.name || ""} x${l.qty}${l.price !== "" ? ` @ $${money(l.price)}/${l.unit || "CS"}` : ""}${l.amount !== "" ? ` = $${money(l.amount)}` : " （待報價）"}`));
+    const s = lines.reduce((a, l) => a + (+l.amount || 0), 0);
+    L.push("------", `合計 Total: $${s.toFixed(2)}`);
+    if (fv.delivery_date) L.push(`送貨日期 Delivery: ${fv.delivery_date}`);
+    L.push("請回覆確認，謝謝！Please reply to confirm. Thank you!");
+    return L.join("\n");
+  };
+  ov.querySelector("#oSave").onclick = async () => {
+    const b = ov.querySelector("#oSave"); b.disabled = true; b.textContent = "儲存中…";
+    try { o = (await api({ action: "update", orderNo: o.order_no, fields: fields() })).order; lines = o.lines.map(l => ({ ...l })); draw(); toast("✓ 已儲存到 Google 表格"); loadOrders(); }
+    catch (e) { const er = ov.querySelector("#oErr"); er.textContent = "儲存失敗：" + e.message; er.classList.remove("hidden"); }
+    finally { b.disabled = false; b.textContent = "💾 儲存"; }
+  };
+  ov.querySelector("#oWa").onclick = () => { const ph = custWa(fields().phone); if (ph.length < 8){ toast("客戶電話不正確"); return; } window.open(`https://wa.me/${ph}?text=${encodeURIComponent(quote())}`, "_blank", "noopener"); };
+  ov.querySelector("#oCopy").onclick = async () => { try { await navigator.clipboard.writeText(quote()); toast("已複製報價"); } catch (e) { toast("無法複製"); } };
+}
+function openOrderSettings(){
+  const c = curSettings();
+  const ov = document.createElement("div"); ov.className = "overlay";
+  ov.innerHTML = `<div class="sheet" style="max-width:640px"><button class="x" data-close>✕</button><h2>⚙️ 訂單設定</h2>
+    <p class="hint" style="margin:0 0 12px">儲存後按底部「發佈到網站」才會生效。</p>
+    <div class="grid">
+      <label class="full">Google Apps Script 網址（…/exec）<input id="sApi" value="${esc(c.orderApi || "")}" placeholder="https://script.google.com/macros/s/…/exec"></label>
+      <label>WhatsApp 收單號碼（含國碼，只填數字）<input id="sWa" value="${esc(c.whatsapp || "")}" placeholder="14373631533"></label>
+      <label>微信號（留空 = 網站不顯示微信選項）<input id="sWc" value="${esc(c.wechatId || "")}"></label>
+    </div>
+    <div style="display:flex;gap:10px;margin-top:16px"><button class="btn" id="sSave">儲存</button><button class="btn alt" data-close>取消</button></div></div>`;
+  document.body.appendChild(ov);
+  ov.addEventListener("click", e => { if (e.target === ov || e.target.closest("[data-close]")) ov.remove(); });
+  ov.querySelector("#sSave").onclick = () => {
+    const next = { ...c, orderApi: $("#sApi").value.trim(), whatsapp: $("#sWa").value.replace(/\D/g, ""), wechatId: $("#sWc").value.trim() };
+    const same = ["orderApi", "whatsapp", "wechatId", "showDescriptions"].every(k => (settings[k] ?? "") === (next[k] ?? ""));
+    settingsChanged = same ? null : next; saveChanges(); ov.remove(); toast("已儲存，請按「發佈到網站」"); loadOrders();
+  };
+}
+
 /* ---------------- publish (one commit) ---------------- */
 async function publish(){
   const btn = $("#publish"); btn.disabled = true; btn.textContent = "發佈中…";
@@ -474,7 +649,7 @@ async function signIn(){
   } catch (err) { e.textContent = err.status === 401 ? "金鑰無效或已過期，請重新建立。" : err.status === 404 ? "找不到這個 repo，或金鑰沒有選中它。" : err.message; e.classList.remove("hidden"); }
 }
 async function start(){
-  $("#login").classList.add("hidden"); $("#app").classList.remove("hidden"); $("#reload").classList.remove("hidden"); $("#logout").classList.remove("hidden");
+  $("#login").classList.add("hidden"); $("#app").classList.remove("hidden"); $("#tabs").classList.remove("hidden"); $("#reload").classList.remove("hidden"); $("#logout").classList.remove("hidden");
   try { await loadAll(); } catch (err) {
     if (err.status === 401){ LS.del("token"); location.reload(); return; }
     $("#stats").innerHTML = `<span class="err" style="display:block">載入失敗：${esc(err.message)}</span>`;
@@ -484,14 +659,19 @@ async function start(){
 /* ---------------- events ---------------- */
 $("#signin").onclick = signIn;
 $("#token").addEventListener("keydown", e => { if (e.key === "Enter") signIn(); });
-$("#logout").onclick = () => { LS.del("token"); location.reload(); };
+$("#logout").onclick = () => { LS.del("token"); LS.del("orderKey"); location.reload(); };
 $("#reload").onclick = () => { if (Object.keys(changes).length || Object.keys(photos).length) toast("未發佈的修改會保留"); loadAll().catch(e => toast(e.message)); };
 let qt; $("#q").addEventListener("input", () => { clearTimeout(qt); qt = setTimeout(() => { shown = 80; render(); }, 200); });
 ["#fcat", "#fOff", "#fAi", "#fFeat", "#fPromo", "#fAud"].forEach(s => $(s).addEventListener("change", () => { shown = 80; render(); }));
 $("#more").onclick = () => { shown += 120; render(); };
 $("#addBtn").onclick = () => openEditor(null);
+document.querySelectorAll(".tab").forEach(b => b.onclick = () => showTab(b.dataset.tab));
+$("#oreload").onclick = loadOrders; $("#osettings").onclick = openOrderSettings;
+$("#ost").onchange = loadOrders; let oqt; $("#oq").addEventListener("input", () => { clearTimeout(oqt); oqt = setTimeout(loadOrders, 400); });
+$("#obody").addEventListener("click", e => { const tr = e.target.closest("tr[data-order]"); if (tr) openOrder(tr.dataset.order); });
 $("#catDescBtn").onclick = () => openCatEditor($("#fcat").value);
-$("#showDesc").onchange = e => { const v = e.target.checked; settingsChanged = (settings.showDescriptions !== false) === v ? null : { ...settings, showDescriptions: v }; saveChanges(); toast(v ? "將會顯示描述（發佈後生效）" : "將會隱藏描述（發佈後生效）"); };
+$("#showDesc").onchange = e => { const v = e.target.checked; const base = settingsChanged || settings; const next = { ...base, showDescriptions: v };
+  settingsChanged = ["orderApi", "whatsapp", "wechatId", "showDescriptions"].every(k => (settings[k] ?? "") === (next[k] ?? "")) ? null : next; saveChanges(); toast(v ? "將會顯示描述（發佈後生效）" : "將會隱藏描述（發佈後生效）"); };
 $("#rows").addEventListener("click", e => { const tr = e.target.closest("tr.row"); if (tr) openEditor(tr.dataset.sku); });
 $("#publish").onclick = publish;
 $("#discard").onclick = () => {

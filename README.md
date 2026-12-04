@@ -1,6 +1,6 @@
 # TFI Foods 產品目錄 App
 
-客戶用手機瀏覽產品 → 加入訂貨單 → 生成 Order Form PDF → 直接分享。
+客戶用手機瀏覽產品 → 加入訂貨單 → 以 WhatsApp／短信／微信發送（自動編單號、記錄到 Google 表格），或生成 Order Form PDF 分享。
 支援 English／繁體中文／简体中文／Tiếng Việt，任何語言下都會顯示 **黃色產品編號** 及 **目錄原始英文代碼**。
 
 ## 檔案結構
@@ -65,3 +65,13 @@ dist/tfi-catalog-standalone.html   單一檔案版（資料、圖片全包在內
 ## 上線
 App 需要放在網頁伺服器上（會讀取 data/*.csv），例如 GitHub Pages、Netlify、公司網站的一個資料夾。
 上傳整個資料夾即可；之後更新只需重新上傳 `data/products.csv` 及新照片。
+
+## 訂單記錄（Google 表格）設定
+1. 開一個新的 Google 表格（sheets.new），選單「擴充功能 → Apps Script」。
+2. 把 `tools/google-apps-script/Code.gs` 全部內容貼上，儲存。
+3. 左邊「專案設定 ⚙️ → 指令碼屬性」新增 `ADMIN_KEY`，值是你自訂的訂單管理密碼。
+4. 右上「部署 → 新增部署作業 → 網頁應用程式」：執行身分「我」，存取權「所有人」→ 部署，授權後複製 `/exec` 網址。
+5. 後台 admin.html →「📋 訂單」→「⚙️ 訂單設定」貼上網址（微信號也在這裏填）→ 發佈。
+
+之後每張訂單自動編號（例如 `TFI241204-001`）寫進表格「Orders」分頁；在後台「📋 訂單」可搜尋、填價錢、客戶編號、送貨日期等，
+再按「WhatsApp 報價給客戶」。改了 Code.gs 要「部署 → 管理部署作業 → 編輯 → 新版本」才會生效。
