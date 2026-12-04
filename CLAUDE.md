@@ -21,13 +21,16 @@ products, build an order list and share an order-form PDF from their phone. No o
 ## products.csv columns
 `sku, category, also_in (;-separated category ids), brand, description (original catalog code, printed on the order form),
 pack, size, sell_unit (KG/LB/PC/CS), name_en, name_zh_hant, name_zh_hans, name_vi, keywords (alt names, any language),
-image, active (N = hidden), is_new (Y), featured (Y), promo (Y = home-page 特價推薦), catalog_page`
+image, active (N = hidden), is_new (Y), featured (Y), promo (Y = home-page 特價推薦), audience (retail / restaurant / both), catalog_page`
 
 ## Product decisions (keep these)
 - Every card shows the localized name, the English name, the yellow SKU tag and the catalog code, in every language.
 - Home page has two entries: **⭐ Calgary 精選** (`featured=Y`, well stocked, 122 SKUs from the Calgary price list)
   and **📦 所有產品** (may need transfer). Non-featured cards show an orange 「可能需調貨」 tag; featured sort first.
 - Home page shows 「🔥 特價推薦」 (`promo=Y`) under the two entries; cards get an orange 「特價」 tag. No prices are shown.
+- Customer type: home page asks 「您是哪類客戶？」 (🏪 超市／零售 / 🍽️ 餐廳 / 👀 全部); the choice is remembered and filters every
+  view by `audience` (`both` shows for everyone). An exact SKU search still finds any product. `tools/classify_audience.py`
+  suggests the value from category and pack size; `tools/update.py` fills it for new rows.
 - Discontinued items are hidden with `active=N`, not deleted.
 - Fish with several Chinese names: main name first, alternative in brackets, e.g. 羅非魚（鯽魚）; other names go in `keywords`.
 - Simplified Chinese uses Mainland terms (巧克力, 草莓, 金枪鱼, 酱油); Traditional uses HK/Canadian grocer terms.

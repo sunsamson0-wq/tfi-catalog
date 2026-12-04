@@ -118,7 +118,7 @@ def main():
     a = ap.parse_args()
     REDO.update(s.strip().upper() for s in a.redo.split(",") if s.strip())
     cols, rows = read_csv(PRODUCTS)
-    for c in ["sku", "category", "also_in", "brand", "description", "pack", "size", "sell_unit", *NAME_COLS, "keywords", "image", "active", "is_new", "featured", "promo"]:
+    for c in ["sku", "category", "also_in", "brand", "description", "pack", "size", "sell_unit", *NAME_COLS, "keywords", "image", "active", "is_new", "featured", "promo", "audience"]:
         if c not in cols: cols.append(c)
     seen = set()
     for r in rows:
@@ -132,6 +132,10 @@ def main():
         if r.get("sku") and r.get("category") not in cats:
             print(f"WARNING: SKU {r['sku']} has unknown category '{r.get('category')}' (see data/categories.csv)")
     link_photos(rows)
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    from classify_audience import classify
+    for r in rows:
+        if r["sku"] and not r.get("audience"): r["audience"] = classify(r)
     todo = [r for r in rows if r["sku"] and (r["sku"].upper() in REDO or not all(r.get(c) for c in NAME_COLS))]
     if todo and not a.no_ai:
         print(f"translating {len(todo)} product(s) with Claude…")

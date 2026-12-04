@@ -88,6 +88,14 @@ h2{font-size:1.15rem;margin:22px 0 10px}
 .feat{background:var(--green);color:#fff;font-weight:800;border-radius:6px;padding:2px 8px;font-size:.8rem;white-space:nowrap}
 .dept.featd{background:var(--green);border-color:var(--green);color:#fff;grid-column:1/-1;flex-direction:row;align-items:center;gap:14px;min-height:0}
 .dept.featd span{color:#e7f3ec}
+.aud{background:#fff;border:2px solid var(--line);border-radius:18px;padding:14px 16px;margin:4px 0 14px}
+.aud b{display:block;font-size:1.1rem;margin-bottom:10px}
+.audbtns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.audbtns button{border:2px solid var(--line);background:#fff;border-radius:14px;padding:12px 6px;font-weight:700;font-size:.98rem;display:grid;gap:4px;justify-items:center;line-height:1.2}
+.audbtns button span{font-size:1.7rem}
+.audbtns button.on{border-color:var(--green);background:var(--green);color:#fff}
+.audbar{display:flex;align-items:center;gap:8px;font-size:.9rem;background:var(--green-soft);color:var(--green);border-radius:10px;padding:8px 12px;margin:0 0 10px}
+.audbar button{margin-left:auto;background:#fff;border:1px solid var(--green);color:var(--green);border-radius:999px;padding:5px 12px;font-weight:700;font-size:.85rem}
 .entries{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:14px;margin:6px 0 8px}
 .entry{border-radius:18px;padding:22px 20px;text-align:left;display:grid;grid-template-columns:auto 1fr auto;gap:6px 16px;align-items:center;border:2px solid var(--line);background:#fff}
 .entry .ic{font-size:2.6rem;line-height:1;grid-row:span 2}
@@ -206,7 +214,7 @@ const LANGS = [
   { id: "vi", label: "Tiếng Việt", short: "VI" }
 ];
 const T = {
-  en: {promoTitle:"Special offers",promoTag:"Special",quoteTitle:"Get a quote first — then order",quoteBody:"Choose the products you want and send the list to us. We'll call or text you with the latest prices, and your order is only placed after you confirm.",customer:"Store name",shipTo:"Address",special:"Notes (optional)",hint:"After we receive your order list, we will call you to confirm and give you the latest prices.",contact:"Contact person",phone:"Phone",fillAll:"Please fill in store name, address, contact person and phone.",badPhone:"Please enter a valid phone number.",sendOrder:"Send order by text message",smsTitle:"Almost done",smsOpened:"Your text-message app has opened with the order filled in. Please tap Send there.",notOpened:"If the message app didn't open, copy the order and text it to",desktop:"Computers can't send text messages. Copy the order and text it from your phone to",copy:"Copy order",copied:"Copied",clearDone:"Order sent — clear the list",openSms:"Open message app",pdfCopy:"PDF",sub:"Product Catalog",search:"Search name, item no. or brand…",browse:"Shop by department",all:"All",items:"items",
+  en: {audQ:"What type of business are you?",audRetail:"Supermarket / retail",audRest:"Restaurant",audAll:"Show everything",audNow:"Showing",audChange:"Change",audRetailShort:"Supermarket products",audRestShort:"Restaurant products",audAllShort:"All products",promoTitle:"Special offers",promoTag:"Special",quoteTitle:"Get a quote first — then order",quoteBody:"Choose the products you want and send the list to us. We'll call or text you with the latest prices, and your order is only placed after you confirm.",customer:"Store name",shipTo:"Address",special:"Notes (optional)",hint:"After we receive your order list, we will call you to confirm and give you the latest prices.",contact:"Contact person",phone:"Phone",fillAll:"Please fill in store name, address, contact person and phone.",badPhone:"Please enter a valid phone number.",sendOrder:"Send order by text message",smsTitle:"Almost done",smsOpened:"Your text-message app has opened with the order filled in. Please tap Send there.",notOpened:"If the message app didn't open, copy the order and text it to",desktop:"Computers can't send text messages. Copy the order and text it from your phone to",copy:"Copy order",copied:"Copied",clearDone:"Order sent — clear the list",openSms:"Open message app",pdfCopy:"PDF",sub:"Product Catalog",search:"Search name, item no. or brand…",browse:"Shop by department",all:"All",items:"items",
     add:"Add",added:"Added to order list",cart:"Order list",cartEmpty:"Your order list is empty. Browse the catalog and tap “Add”.",
     remove:"Remove",brand:"Brand",pack:"Pack",size:"Size / count",code:"Catalog code",sku:"Item no.",unit:"Sold by",
     results:"results for",noResults:"No products found. Try another word, an item number, or a brand.",
@@ -215,7 +223,7 @@ const T = {
     noShare:"Sharing isn’t supported here — the PDF was downloaded instead.",language:"Language",
     tip:"Tip: tell us the yellow item number when ordering.",newItem:"NEW",featured:"Featured",featNote:"Well stocked in Calgary",featOnly:"Featured only",featTitle:"Calgary Featured",featSub:"Well stocked",allProducts:"All products",allNote:"May need transfer / not always in stock",maybe:"May need transfer",start:"Start here",
     alsoIn:"Also in",qty:"Qty",textSize:"Text size",back:"Back"},
-  zh_hant: {promoTitle:"特價推薦",promoTag:"特價",quoteTitle:"先詢價，後下單",quoteBody:"選好想要的貨品並發送給我們，我們會以電話或訊息為您提供最新報價，經您確認後才會正式下單。",customer:"店名",shipTo:"地址",special:"備註（選填）",hint:"我們收到訂貨單後，會致電與您確認，並提供最新報價。",contact:"聯絡人",phone:"電話",fillAll:"請填寫店名、地址、聯絡人和電話。",badPhone:"請輸入正確的電話號碼。",sendOrder:"以短信發送訂單",smsTitle:"還差一步",smsOpened:"已打開短信，訂單內容已經填好，請在短信中按「發送」。",notOpened:"如果短信沒有打開，請複製訂單內容，發短信到",desktop:"電腦無法發短信。請複製訂單內容，再用手機發短信到",copy:"複製訂單",copied:"已複製",clearDone:"已發送，清空訂貨單",openSms:"打開短信",pdfCopy:"PDF",sub:"產品目錄",search:"搜尋品名、產品編號或品牌…",browse:"按部門瀏覽",all:"全部",items:"項",
+  zh_hant: {audQ:"您是哪類客戶？",audRetail:"超市／零售",audRest:"餐廳",audAll:"全部都看",audNow:"目前顯示",audChange:"切換",audRetailShort:"超市適用產品",audRestShort:"餐廳適用產品",audAllShort:"全部產品",promoTitle:"特價推薦",promoTag:"特價",quoteTitle:"先詢價，後下單",quoteBody:"選好想要的貨品並發送給我們，我們會以電話或訊息為您提供最新報價，經您確認後才會正式下單。",customer:"店名",shipTo:"地址",special:"備註（選填）",hint:"我們收到訂貨單後，會致電與您確認，並提供最新報價。",contact:"聯絡人",phone:"電話",fillAll:"請填寫店名、地址、聯絡人和電話。",badPhone:"請輸入正確的電話號碼。",sendOrder:"以短信發送訂單",smsTitle:"還差一步",smsOpened:"已打開短信，訂單內容已經填好，請在短信中按「發送」。",notOpened:"如果短信沒有打開，請複製訂單內容，發短信到",desktop:"電腦無法發短信。請複製訂單內容，再用手機發短信到",copy:"複製訂單",copied:"已複製",clearDone:"已發送，清空訂貨單",openSms:"打開短信",pdfCopy:"PDF",sub:"產品目錄",search:"搜尋品名、產品編號或品牌…",browse:"按部門瀏覽",all:"全部",items:"項",
     add:"加入",added:"已加入訂貨單",cart:"訂貨單",cartEmpty:"訂貨單是空的。請瀏覽目錄並按「加入」。",
     remove:"移除",brand:"品牌",pack:"包裝",size:"規格／數量",code:"目錄代碼",sku:"產品編號",unit:"計價單位",
     results:"個結果：",noResults:"找不到產品。請試其他名稱、產品編號或品牌。",
@@ -224,7 +232,7 @@ const T = {
     noShare:"此裝置不支援分享，已改為下載 PDF。",language:"語言",
     tip:"提示：下單時請提供黃色的產品編號。",newItem:"新品",featured:"精選",featNote:"Calgary 現貨充足",featOnly:"只看精選",featTitle:"Calgary 精選",featSub:"貨源充足",allProducts:"所有產品",allNote:"可能需要調貨／未必有貨",maybe:"可能需調貨",start:"請選擇",
     alsoIn:"亦見於",qty:"數量",textSize:"字體大小",back:"返回"},
-  zh_hans: {promoTitle:"特价推荐",promoTag:"特价",quoteTitle:"先询价，后下单",quoteBody:"选好想要的货品并发送给我们，我们会通过电话或信息为您提供最新报价，经您确认后才会正式下单。",customer:"店名",shipTo:"地址",special:"备注（选填）",hint:"我们收到订货单后，会致电与您确认，并提供最新报价。",contact:"联系人",phone:"电话",fillAll:"请填写店名、地址、联系人和电话。",badPhone:"请输入正确的电话号码。",sendOrder:"以短信发送订单",smsTitle:"还差一步",smsOpened:"已打开短信，订单内容已经填好，请在短信中按「发送」。",notOpened:"如果短信没有打开，请复制订单内容，发短信到",desktop:"电脑无法发短信。请复制订单内容，再用手机发短信到",copy:"复制订单",copied:"已复制",clearDone:"已发送，清空订货单",openSms:"打开短信",pdfCopy:"PDF",sub:"产品目录",search:"搜索品名、产品编号或品牌…",browse:"按部门浏览",all:"全部",items:"项",
+  zh_hans: {audQ:"您是哪类客户？",audRetail:"超市／零售",audRest:"餐厅",audAll:"全部都看",audNow:"目前显示",audChange:"切换",audRetailShort:"超市适用产品",audRestShort:"餐厅适用产品",audAllShort:"全部产品",promoTitle:"特价推荐",promoTag:"特价",quoteTitle:"先询价，后下单",quoteBody:"选好想要的货品并发送给我们，我们会通过电话或信息为您提供最新报价，经您确认后才会正式下单。",customer:"店名",shipTo:"地址",special:"备注（选填）",hint:"我们收到订货单后，会致电与您确认，并提供最新报价。",contact:"联系人",phone:"电话",fillAll:"请填写店名、地址、联系人和电话。",badPhone:"请输入正确的电话号码。",sendOrder:"以短信发送订单",smsTitle:"还差一步",smsOpened:"已打开短信，订单内容已经填好，请在短信中按「发送」。",notOpened:"如果短信没有打开，请复制订单内容，发短信到",desktop:"电脑无法发短信。请复制订单内容，再用手机发短信到",copy:"复制订单",copied:"已复制",clearDone:"已发送，清空订货单",openSms:"打开短信",pdfCopy:"PDF",sub:"产品目录",search:"搜索品名、产品编号或品牌…",browse:"按部门浏览",all:"全部",items:"项",
     add:"加入",added:"已加入订货单",cart:"订货单",cartEmpty:"订货单是空的。请浏览目录并点「加入」。",
     remove:"移除",brand:"品牌",pack:"包装",size:"规格／数量",code:"目录代码",sku:"产品编号",unit:"计价单位",
     results:"个结果：",noResults:"找不到产品。请试其他名称、产品编号或品牌。",
@@ -233,7 +241,7 @@ const T = {
     noShare:"此设备不支持分享，已改为下载 PDF。",language:"语言",
     tip:"提示：下单时请提供黄色的产品编号。",newItem:"新品",featured:"精选",featNote:"Calgary 现货充足",featOnly:"只看精选",featTitle:"Calgary 精选",featSub:"货源充足",allProducts:"所有产品",allNote:"可能需要调货／未必有货",maybe:"可能需调货",start:"请选择",
     alsoIn:"也见于",qty:"数量",textSize:"字体大小",back:"返回"},
-  vi: {promoTitle:"Khuyến mãi đặc biệt",promoTag:"Khuyến mãi",quoteTitle:"Hỏi giá trước, đặt hàng sau",quoteBody:"Chọn sản phẩm bạn muốn và gửi cho chúng tôi. Chúng tôi sẽ gọi điện hoặc nhắn tin báo giá mới nhất. Đơn hàng chỉ được đặt chính thức sau khi bạn xác nhận.",customer:"Tên cửa hàng",shipTo:"Địa chỉ",special:"Ghi chú (không bắt buộc)",hint:"Sau khi nhận được phiếu đặt hàng, chúng tôi sẽ gọi điện xác nhận và báo giá mới nhất.",contact:"Người liên hệ",phone:"Số điện thoại",fillAll:"Vui lòng điền tên cửa hàng, địa chỉ, người liên hệ và số điện thoại.",badPhone:"Vui lòng nhập số điện thoại hợp lệ.",sendOrder:"Gửi đơn hàng qua tin nhắn",smsTitle:"Sắp xong",smsOpened:"Ứng dụng tin nhắn đã mở với đơn hàng điền sẵn. Vui lòng bấm Gửi.",notOpened:"Nếu ứng dụng tin nhắn không mở, hãy sao chép đơn hàng và nhắn tới",desktop:"Máy tính không gửi được tin nhắn. Hãy sao chép đơn hàng và nhắn từ điện thoại tới",copy:"Sao chép đơn hàng",copied:"Đã sao chép",clearDone:"Đã gửi — xóa danh sách",openSms:"Mở tin nhắn",pdfCopy:"PDF",sub:"Danh mục sản phẩm",search:"Tìm tên, mã hàng hoặc thương hiệu…",browse:"Xem theo ngành hàng",all:"Tất cả",items:"mặt hàng",
+  vi: {audQ:"Bạn là loại khách hàng nào?",audRetail:"Siêu thị / bán lẻ",audRest:"Nhà hàng",audAll:"Xem tất cả",audNow:"Đang hiển thị",audChange:"Đổi",audRetailShort:"Sản phẩm cho siêu thị",audRestShort:"Sản phẩm cho nhà hàng",audAllShort:"Tất cả sản phẩm",promoTitle:"Khuyến mãi đặc biệt",promoTag:"Khuyến mãi",quoteTitle:"Hỏi giá trước, đặt hàng sau",quoteBody:"Chọn sản phẩm bạn muốn và gửi cho chúng tôi. Chúng tôi sẽ gọi điện hoặc nhắn tin báo giá mới nhất. Đơn hàng chỉ được đặt chính thức sau khi bạn xác nhận.",customer:"Tên cửa hàng",shipTo:"Địa chỉ",special:"Ghi chú (không bắt buộc)",hint:"Sau khi nhận được phiếu đặt hàng, chúng tôi sẽ gọi điện xác nhận và báo giá mới nhất.",contact:"Người liên hệ",phone:"Số điện thoại",fillAll:"Vui lòng điền tên cửa hàng, địa chỉ, người liên hệ và số điện thoại.",badPhone:"Vui lòng nhập số điện thoại hợp lệ.",sendOrder:"Gửi đơn hàng qua tin nhắn",smsTitle:"Sắp xong",smsOpened:"Ứng dụng tin nhắn đã mở với đơn hàng điền sẵn. Vui lòng bấm Gửi.",notOpened:"Nếu ứng dụng tin nhắn không mở, hãy sao chép đơn hàng và nhắn tới",desktop:"Máy tính không gửi được tin nhắn. Hãy sao chép đơn hàng và nhắn từ điện thoại tới",copy:"Sao chép đơn hàng",copied:"Đã sao chép",clearDone:"Đã gửi — xóa danh sách",openSms:"Mở tin nhắn",pdfCopy:"PDF",sub:"Danh mục sản phẩm",search:"Tìm tên, mã hàng hoặc thương hiệu…",browse:"Xem theo ngành hàng",all:"Tất cả",items:"mặt hàng",
     add:"Thêm",added:"Đã thêm vào phiếu đặt hàng",cart:"Phiếu đặt hàng",cartEmpty:"Phiếu đặt hàng đang trống. Hãy xem danh mục và bấm “Thêm”.",
     remove:"Xóa",brand:"Thương hiệu",pack:"Quy cách",size:"Cỡ / số con",code:"Mã danh mục",sku:"Mã hàng",unit:"Đơn vị bán",
     results:"kết quả cho",noResults:"Không tìm thấy sản phẩm. Hãy thử từ khác, mã hàng hoặc thương hiệu.",
@@ -253,6 +261,7 @@ let lang = LS.get("lang", null) || guessLang();
 let cart = LS.get("cart", {});          // { sku: qty }
 let info = LS.get("info", {});          // order form fields
 let fs = LS.get("fs", 17);
+let aud = LS.get("aud", "");            // "", "retail", "restaurant"
 let DB = { products: [], bySku: {}, cats: [], catById: {}, groups: [], groupById: {} };
 let shown = 40;
 const $ = s => document.querySelector(s);
@@ -298,20 +307,29 @@ async function loadAll(){
   DB.groups = parseCSV(g).sort((a, b) => +a.order - +b.order);
   DB.groups.forEach(x => DB.groupById[x.id] = x);
   DB.cats = parseCSV(c).sort((a, b) => (DB.groups.indexOf(DB.groupById[a.group]) - DB.groups.indexOf(DB.groupById[b.group])) || (+a.order - +b.order));
-  DB.cats.forEach(x => { DB.catById[x.id] = x; x.count = 0; x.img = ""; });
-  DB.products = parseCSV(p).filter(x => x.sku && (x.active || "Y").toUpperCase() !== "N");
-  DB.products.forEach((x, i) => {
+  DB.cats.forEach(x => { DB.catById[x.id] = x; });
+  DB.all = parseCSV(p).filter(x => x.sku && (x.active || "Y").toUpperCase() !== "N");
+  DB.all.forEach((x, i) => {
     x.i = i; x.feat = (x.featured || "").toUpperCase() === "Y"; x.promo = (x.promo || "").toUpperCase() === "Y";
     x.cats = [x.category, ...(x.also_in || "").split(/[;|]/).map(s => s.trim()).filter(Boolean)];
-    x.cats.forEach(cid => { const cat = DB.catById[cid]; if (cat){ cat.count++; if (!cat.img && x.image) cat.img = x.image; } });
+    x.aud = (x.audience || "both").toLowerCase();
     DB.bySku[x.sku.toUpperCase()] = x;
     const catWords = x.cats.map(cid => { const k = DB.catById[cid]; return k ? [k.name_en, k.name_zh_hant, k.name_zh_hans, k.name_vi, k.keywords].join(" ") : ""; }).join(" ");
     x.hay = fold([x.sku, x.brand, x.description, x.pack, x.size, x.name_en, x.name_zh_hant, x.name_zh_hans, x.name_vi, x.keywords, catWords].join(" "));
     x.hayName = fold([x.name_en, x.name_zh_hant, x.name_zh_hans, x.name_vi, x.description, x.keywords].join(" "));
   });
+  applyAudience();
   // drop cart items that no longer exist
   for (const k of Object.keys(cart)) if (!DB.bySku[k.toUpperCase()]) delete cart[k];
 }
+
+// show only the products for the chosen customer type ("" = everything)
+function applyAudience(){
+  DB.products = DB.all.filter(p => !aud || p.aud === "both" || p.aud === aud);
+  DB.cats.forEach(c => { c.count = 0; c.img = ""; });
+  DB.products.forEach(x => x.cats.forEach(cid => { const cat = DB.catById[cid]; if (cat){ cat.count++; if (!cat.img && x.image) cat.img = x.image; } }));
+}
+function setAud(v){ aud = v; LS.set("aud", v); applyAudience(); shown = 40; route(); }
 
 /* =====================================================================
    HELPERS
@@ -372,7 +390,9 @@ function renderList(items, emptyMsg){
 function viewHome(){
   const nf = DB.products.filter(p => p.feat).length, na = DB.products.length;
   const promos = DB.products.filter(p => p.promo);
-  return `<h2 style="margin-top:4px">${t("start")}</h2>
+  const ab = (v, ic, lab) => `<button class="${aud === v ? "on" : ""}" data-aud="${v}"><span>${ic}</span>${lab}</button>`;
+  return `<div class="aud"><b>${t("audQ")}</b><div class="audbtns">${ab("retail", "🏪", t("audRetail"))}${ab("restaurant", "🍽️", t("audRest"))}${ab("", "👀", t("audAll"))}</div></div>
+    <h2 style="margin-top:4px">${t("start")}</h2>
     <div class="entries">
       ${nf ? `<button class="entry f" onclick="go('#featured')"><span class="ic">⭐</span><b>${t("featTitle")}<span class="n">${nf}</span></b><span class="sub">✓ ${t("featSub")}</span><span class="go">›</span></button>` : ""}
       <button class="entry a" onclick="go('#all')"><span class="ic">📦</span><b>${t("allProducts")}<span class="n">${na}</span></b><span class="sub">${t("allNote")}</span><span class="go">›</span></button>
@@ -441,6 +461,7 @@ function search(q){
   const toks = fold(raw).split(/\s+/).filter(Boolean);
   const qs = raw.toUpperCase().replace(/\s+/g, "");
   const out = [];
+  const exact = DB.bySku[qs]; if (exact && !DB.products.includes(exact)) out.push([1000, exact]);
   for (const p of DB.products){
     const sku = p.sku.toUpperCase();
     let score = 0;
@@ -503,7 +524,9 @@ function route(){
     else html = viewHome();
   }
   $("#qclr").classList.toggle("hidden", !$("#q").value);
-  main.innerHTML = html;
+  const showBar = h !== "#home" && h !== "#cart" && location.hash !== "" ;
+  const audLabel = aud === "retail" ? "🏪 " + t("audRetailShort") : aud === "restaurant" ? "🍽️ " + t("audRestShort") : "👀 " + t("audAllShort");
+  main.innerHTML = (showBar ? `<div class="audbar">${t("audNow")}：<b>${audLabel}</b><button data-audpick="1">${t("audChange")}</button></div>` : "") + html;
 }
 
 /* =====================================================================
@@ -516,6 +539,10 @@ document.addEventListener("click", e => {
   if (d.inc){ cart[d.inc] = (+cart[d.inc] || 0) + 1; saveCart(); refreshCard(d.inc); return; }
   if (d.dec){ const v = (+cart[d.dec] || 0) - 1; if (v <= 0) delete cart[d.dec]; else cart[d.dec] = v; saveCart(); if (location.hash === "#cart" && !cart[d.dec]) route(); else refreshCard(d.dec); return; }
   if (d.rm){ delete cart[d.rm]; saveCart(); route(); return; }
+  if (d.aud !== undefined){ setAud(d.aud); return; }
+  if (d.audpick){ openSheet(`<button class="close" onclick="closeSheet()">✕</button><h2 style="margin-top:4px">${t("audQ")}</h2>
+      <div class="langs">${[["retail", "🏪 " + t("audRetail")], ["restaurant", "🍽️ " + t("audRest")], ["", "👀 " + t("audAll")]].map(([v, l]) => `<button class="${aud === v ? "on" : ""}" data-audset="${v}">${l}</button>`).join("")}</div>`); return; }
+  if (d.audset !== undefined){ closeSheet(); setAud(d.audset); return; }
   if (d.featgroup !== undefined){ featGroup = d.featgroup; route(); window.scrollTo(0, 0); return; }
   if (d.featonly){ featOnly = !featOnly; shown = 40; route(); return; }
   if (d.brand !== undefined){ brandFilter = d.brand; shown = 40; route(); return; }
