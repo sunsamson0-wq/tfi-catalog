@@ -87,7 +87,19 @@ tr.dirty td:first-child{box-shadow:inset 4px 0 0 var(--tag)}
 .toast.show{opacity:1}
 ol{padding-left:20px;margin:6px 0}
 ol li{margin:4px 0}
-@media(max-width:700px){.hide-sm{display:none}}
+@media(max-width:700px){.hide-sm{display:none}
+  /* order lines become cards: SKU + name on top, then qty / price / unit / amount in one row */
+  .overlay{padding:8px 4px}.sheet{padding:14px 12px}
+  .lines thead{display:none}
+  .lines,.lines tbody{display:block}
+  .lines tr{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px 6px;padding:12px 0;border-bottom:1px solid var(--line);position:relative}
+  .lines td{display:block;padding:0;border:0;min-width:0}
+  .lines td.lsku{grid-column:1/-1;font-size:1.05rem;padding-right:52px}
+  .lines td.lname{grid-column:1/-1;margin-bottom:4px;padding-right:52px}
+  .lines td[data-lab]::before{content:attr(data-lab);display:block;font-size:.78rem;color:var(--muted,#666);margin-bottom:2px}
+  .lines .num,.lines .qty,.lines input,.lines select{width:100%;font-size:16px;padding:8px 6px}
+  .lines td.ldel{position:absolute;top:10px;right:0}
+}
 </style>
 </head>
 <body>
@@ -538,12 +550,12 @@ async function openOrder(no){
   const money = v => (v === "" || v == null || isNaN(v)) ? "" : (+v).toFixed(2);
   const draw = () => {
     ov.querySelector("#olines").innerHTML = lines.map((l, i) => `<tr data-i="${i}">
-      <td><b>${esc(l.sku)}</b></td><td>${esc(l.name || "")}<div class="hint">${esc([l.brand, l.desc, l.pack, l.size].filter(Boolean).join(" · "))}</div></td>
-      <td><input class="qty" data-l="qty" type="number" min="0" step="any" value="${esc(l.qty)}"></td>
-      <td><input class="num" data-l="price" type="number" min="0" step="0.01" value="${esc(l.price)}"></td>
-      <td><select data-l="unit">${UNITS.map(([v, lab]) => `<option value="${v}" ${(l.unit || "CS") === v ? "selected" : ""}>${lab}</option>`).join("")}</select></td>
-      <td><input class="num" data-l="amount" type="number" min="0" step="0.01" value="${esc(money(l.amount))}" title="數量 × 單價；按重量計價時可自行修改"></td>
-      <td><button class="btn alt" data-del="${i}" style="padding:6px 10px;min-height:0">✕</button></td></tr>`).join("");
+      <td class="lsku"><b>${esc(l.sku)}</b></td><td class="lname">${esc(l.name || "")}<div class="hint">${esc([l.brand, l.desc, l.pack, l.size].filter(Boolean).join(" · "))}</div></td>
+      <td data-lab="數量"><input class="qty" data-l="qty" type="number" inputmode="decimal" min="0" step="any" value="${esc(l.qty)}"></td>
+      <td data-lab="單價 $"><input class="num" data-l="price" type="number" inputmode="decimal" min="0" step="0.01" value="${esc(l.price)}"></td>
+      <td data-lab="單位"><select data-l="unit">${UNITS.map(([v, lab]) => `<option value="${v}" ${(l.unit || "CS") === v ? "selected" : ""}>${lab}</option>`).join("")}</select></td>
+      <td data-lab="金額 $"><input class="num" data-l="amount" type="number" inputmode="decimal" min="0" step="0.01" value="${esc(money(l.amount))}" title="數量 × 單價；按重量計價時可自行修改"></td>
+      <td class="ldel"><button class="btn alt" data-del="${i}" title="刪除" style="padding:6px 10px;min-height:0">✕</button></td></tr>`).join("");
     total();
   };
   const total = () => { const s = lines.reduce((a, l) => a + (+l.amount || 0), 0); ov.querySelector("#otot").textContent = lines.some(l => l.amount !== "" && l.amount != null) ? `合計 $${s.toFixed(2)}` : "未報價"; };
