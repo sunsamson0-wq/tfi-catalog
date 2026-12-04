@@ -58,6 +58,9 @@ h2{font-size:1.15rem;margin:22px 0 10px}
 .cat span{font-size:.78rem;color:var(--ink-2)}
 .chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}
 .chips::-webkit-scrollbar{display:none}
+.chips:not(.wrap){padding-right:40px;-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 40px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 40px),transparent)}
+.chips.wrap{flex-wrap:wrap;overflow:visible}
+@media(min-width:700px){.chips{flex-wrap:wrap;overflow:visible}.chips:not(.wrap){padding-right:0;-webkit-mask-image:none;mask-image:none}}
 .chip{flex:none;border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 14px;font-size:.88rem;white-space:nowrap}
 .fsec{border-top:1px solid var(--line);padding-top:16px}
 .chip.on{background:var(--green);border-color:var(--green);color:#fff}
@@ -399,7 +402,7 @@ function viewFeatured(){
   const groupOf = p => (DB.catById[p.category] || {}).group;
   const groups = DB.groups.filter(g => all.some(p => groupOf(p) === g.id));
   if (featGroup && !groups.some(g => g.id === featGroup)) featGroup = "";
-  const chips = `<div class="chips"><button class="chip ${featGroup ? "" : "on"}" data-featgroup="">${t("all")} (${all.length})</button>${groups.map(g =>
+  const chips = `<div class="chips wrap"><button class="chip ${featGroup ? "" : "on"}" data-featgroup="">${t("all")} (${all.length})</button>${groups.map(g =>
     `<button class="chip ${g.id === featGroup ? "on" : ""}" data-featgroup="${g.id}">${g.icon} ${esc(cname(g))} (${all.filter(p => groupOf(p) === g.id).length})</button>`).join("")}</div>`;
   const sections = DB.cats.filter(c => !featGroup || c.group === featGroup).map(c => {
     const items = all.filter(p => p.category === c.id);
