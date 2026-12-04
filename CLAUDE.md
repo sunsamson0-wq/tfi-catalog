@@ -19,6 +19,8 @@ Orders are numbered and logged to a Google Sheet through a Google Apps Script we
 - `data/categories.csv`, `data/groups.csv` — categories and departments, names in 4 languages + search keywords; categories also carry a selling-point description (`desc_*`).
 - `img/catalog/` — photos cut from the 2023–2024 PDF catalog; `img/products/<SKU>.jpg` — photos added later.
 - `vendor/jspdf.umd.min.js` — PDF generation (order form is drawn on a canvas so CJK/Vietnamese render).
+- `orderform.js` — the order form drawing + PDF (`TFIForm.build`), shared by both pages; company address/phone live here.
+  The admin order editor's 「📄 Order Form PDF」 fills SELL PRICE ($/LB or KG), UNIT ($/CS or PC), the line amount (OFFICE USE) and a TOTAL.
 - `tools/update.py` — links `img/products/<SKU>.*` photos and fills missing names via the Claude API; also builds `dist/` (git-ignored single-file version).
 - `.github/workflows/translate.yml` — runs `tools/update.py` on pushes that touch the CSV (needs repo secret `ANTHROPIC_API_KEY`).
 - `tools/extract_pdf.py`, `tools/make_initial_csv.py` — one-off scripts used to build the first CSV from the PDF.

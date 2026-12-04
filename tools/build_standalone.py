@@ -21,6 +21,8 @@ def build():
     data = ("<script>window.__EMBED=" + json.dumps(embed, ensure_ascii=False).replace("</", "<\\/") +
             ";window.__IMG=" + json.dumps(imgs) + ";</script>\n")
     html = html.replace('<script src="vendor/jspdf.umd.min.js"></script>', data + "<script>" + jspdf + "</script>")
+    form = open(f"{ROOT}/orderform.js", encoding="utf-8").read().replace("</script", "<\\/script")
+    html = html.replace('<script src="orderform.js"></script>', "<script>" + form + "</script>")
     os.makedirs(f"{ROOT}/dist", exist_ok=True)
     out = f"{ROOT}/dist/tfi-catalog-standalone.html"
     open(out, "w", encoding="utf-8").write(html)

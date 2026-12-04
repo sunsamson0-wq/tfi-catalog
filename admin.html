@@ -167,6 +167,8 @@ ol li{margin:4px 0}
 </div></div>
 <div class="toast" id="toast"></div>
 
+<script src="vendor/jspdf.umd.min.js"></script>
+<script src="orderform.js"></script>
 <script>
 {
 /* ---------------- constants ---------------- */
@@ -476,6 +478,21 @@ async function loadOrders(){
   }
 }
 function custWa(phone){ let d = String(phone || "").replace(/\D/g, ""); if (d.length === 10) d = "1" + d; return d; }
+function showPdf(f){
+  const url = URL.createObjectURL(f.blob), file = new File([f.blob], f.name, { type: "application/pdf" });
+  const canShare = navigator.canShare && navigator.canShare({ files: [file] });
+  const pv = document.createElement("div"); pv.className = "overlay"; pv.style.zIndex = 60;
+  pv.innerHTML = `<div class="sheet" style="max-width:980px"><button class="x" data-close>✕</button><h2>Order Form PDF</h2>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin:6px 0 12px">
+      <a class="btn" href="${url}" download="${esc(f.name)}" style="text-decoration:none">⬇️ 下載 PDF</a>
+      ${canShare ? `<button class="btn alt" id="pShare">📤 分享</button>` : ""}
+      <a class="btn alt" href="${url}" target="_blank" rel="noopener" style="text-decoration:none">🖨️ 打開／列印</a>
+      <span style="flex:1"></span><button class="btn alt" data-close>關閉</button></div>
+    ${f.canvases.map(c => `<img src="${c.toDataURL("image/jpeg", 0.8)}" alt="" style="width:100%;border:1px solid #ddd;border-radius:6px;margin-bottom:10px">`).join("")}</div>`;
+  document.body.appendChild(pv);
+  pv.addEventListener("click", e => { if (e.target === pv || e.target.closest("[data-close]")){ pv.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000); } });
+  const sh = pv.querySelector("#pShare"); if (sh) sh.onclick = () => navigator.share({ files: [file], title: f.name }).catch(() => {});
+}
 async function openOrder(no){
   let o; try { o = (await api({ action: "get", orderNo: no })).order; } catch (e) { toast(e.message); return; }
   const ov = document.createElement("div"); ov.className = "overlay";
@@ -501,6 +518,7 @@ async function openOrder(no){
       <button class="btn" id="oSave">💾 儲存</button>
       <button class="btn alt" id="oWa">🟢 WhatsApp 報價給客戶</button>
       <button class="btn alt" id="oCopy">📋 複製報價</button>
+      <button class="btn alt" id="oPdf">📄 Order Form PDF</button>
       <span style="flex:1"></span><button class="btn alt" data-close>關閉</button>
     </div></div>`;
   document.body.appendChild(ov); document.body.style.overflow = "hidden";
@@ -551,6 +569,19 @@ async function openOrder(no){
     finally { b.disabled = false; b.textContent = "💾 儲存"; }
   };
   ov.querySelector("#oWa").onclick = () => { const ph = custWa(fields().phone); if (ph.length < 8){ toast("客戶電話不正確"); return; } window.open(`https://wa.me/${ph}?text=${encodeURIComponent(quote())}`, "_blank", "noopener"); };
+  ov.querySelector("#oPdf").onclick = async () => {
+    const b = ov.querySelector("#oPdf"); b.disabled = true; b.textContent = "生成中…";
+    try {
+      const fv = fields(), priced = lines.some(l => l.amount !== "" && l.amount != null);
+      const rows = lines.map(l => ({ sku: l.sku, qty: l.qty, brand: l.brand, pack: l.pack, desc: [l.desc, l.size].filter(Boolean).join("  "), local: l.name || "",
+        price: l.price, unit: l.unit || "CS", amount: l.amount }));
+      const info = { orderNo: o.order_no, date: String(o.created_at || "").slice(0, 10), customer: fv.store, shipTo: fv.address, acno: fv.ac_no, pono: fv.po_no,
+        carrier: fv.carrier, contact: fv.contact, phone: fv.phone, delivery: fv.delivery_date, special: fv.customer_notes };
+      const f = await TFIForm.build(rows, info, { logoSrc: "img/tfi-logo.png", prices: true, total: priced ? lines.reduce((a, l) => a + (+l.amount || 0), 0) : null, fileTag: "Quote" });
+      showPdf(f);
+    } catch (e) { toast("PDF 生成失敗：" + e.message); }
+    finally { b.disabled = false; b.textContent = "📄 Order Form PDF"; }
+  };
   ov.querySelector("#oCopy").onclick = async () => { try { await navigator.clipboard.writeText(quote()); toast("已複製報價"); } catch (e) { toast("無法複製"); } };
 }
 function openOrderSettings(){
