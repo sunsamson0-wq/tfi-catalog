@@ -127,6 +127,10 @@ h2{font-size:1.15rem;margin:22px 0 10px}
 .form label.full{grid-column:1/-1}
 .form input,.form textarea{border:1px solid #cfd5d2;border-radius:10px;padding:11px;font-size:1rem;color:var(--ink);background:#fff;width:100%}
 .form textarea{min-height:80px;resize:vertical}
+.req{color:var(--danger)}
+.form label.bad input{border-color:var(--danger);background:#fff6f5}
+.formerr{background:#fdecea;color:var(--danger);border-radius:10px;padding:10px 12px;font-size:.95rem}
+.smsbox{white-space:pre-wrap;font-family:inherit;font-size:.88rem;background:#f6f7f5;border:1px solid var(--line);border-radius:10px;padding:10px;max-height:40vh;overflow:auto;margin:10px 0}
 .radio{display:flex;gap:16px;align-items:center;grid-column:1/-1;font-size:.95rem}
 .radio label{display:flex;gap:6px;align-items:center;color:var(--ink);font-size:.95rem}
 .radio input{width:22px;height:22px}
@@ -177,6 +181,8 @@ const CONFIG = {
   phone: "Tel: (403) 235-2888    Fax: (403) 235-2636",
   web: "Web: www.tfifoods.com",
   rowsPerPage: 12,
+  orderSms: "+14373631533",          // orders are texted to this number
+  orderSmsShow: "437-363-1533",
   dataFiles: { products: "data/products.csv", categories: "data/categories.csv", groups: "data/groups.csv" }
 };
 
@@ -190,53 +196,41 @@ const LANGS = [
   { id: "vi", label: "Tiếng Việt", short: "VI" }
 ];
 const T = {
-  en: {sub:"Product Catalog",search:"Search name, item no. or brand…",browse:"Shop by department",all:"All",items:"items",
+  en: {customer:"Store name",shipTo:"Address",special:"Notes (optional)",hint:"After we receive your order list, we will call you to confirm and give you the latest prices.",contact:"Contact person",phone:"Phone",fillAll:"Please fill in store name, address, contact person and phone.",badPhone:"Please enter a valid phone number.",sendOrder:"Send order by text message",smsTitle:"Almost done",smsOpened:"Your text-message app has opened with the order filled in. Please tap Send there.",notOpened:"If the message app didn't open, copy the order and text it to",desktop:"Computers can't send text messages. Copy the order and text it from your phone to",copy:"Copy order",copied:"Copied",clearDone:"Order sent — clear the list",openSms:"Open message app",pdfCopy:"PDF",sub:"Product Catalog",search:"Search name, item no. or brand…",browse:"Shop by department",all:"All",items:"items",
     add:"Add",added:"Added to order list",cart:"Order list",cartEmpty:"Your order list is empty. Browse the catalog and tap “Add”.",
     remove:"Remove",brand:"Brand",pack:"Pack",size:"Size / count",code:"Catalog code",sku:"Item no.",unit:"Sold by",
     results:"results for",noResults:"No products found. Try another word, an item number, or a brand.",
-    showMore:"Show more",home:"Home",orderInfo:"Order form details",customer:"Customer (store name)",shipTo:"Ship to (address)",
-    acno:"A/C No.",pono:"P.O. No.",carrier:"Carrier",collect:"Collect",prepaid:"Prepaid",special:"Special instructions",
-    orderNo:"Order No. (optional)",date:"Date",makePdf:"Create order form (PDF)",share:"Share PDF",download:"Download PDF",
+    showMore:"Show more",home:"Home",orderInfo:"Order form details",acno:"A/C No.",pono:"P.O. No.",carrier:"Carrier",collect:"Collect",prepaid:"Prepaid",orderNo:"Order No. (optional)",date:"Date",makePdf:"Create order form (PDF)",share:"Share PDF",download:"Download PDF",
     preview:"Order form preview",lines:"lines",cases:"total qty",clear:"Clear list",confirmClear:"Remove all items from the order list?",
     noShare:"Sharing isn’t supported here — the PDF was downloaded instead.",language:"Language",
     tip:"Tip: tell us the yellow item number when ordering.",newItem:"NEW",featured:"Featured",featNote:"Well stocked in Calgary",featOnly:"Featured only",featTitle:"Calgary Featured",featSub:"Well stocked",allProducts:"All products",allNote:"May need transfer / not always in stock",maybe:"May need transfer",start:"Start here",
-    hint:"Prices are confirmed by our office. This list is not an order until we receive it.",
     alsoIn:"Also in",qty:"Qty",textSize:"Text size",back:"Back"},
-  zh_hant: {sub:"產品目錄",search:"搜尋品名、產品編號或品牌…",browse:"按部門瀏覽",all:"全部",items:"項",
+  zh_hant: {customer:"店名",shipTo:"地址",special:"備註（選填）",hint:"我們收到訂貨單後，會致電與您確認，並提供最新報價。",contact:"聯絡人",phone:"電話",fillAll:"請填寫店名、地址、聯絡人和電話。",badPhone:"請輸入正確的電話號碼。",sendOrder:"以短信發送訂單",smsTitle:"還差一步",smsOpened:"已打開短信，訂單內容已經填好，請在短信中按「發送」。",notOpened:"如果短信沒有打開，請複製訂單內容，發短信到",desktop:"電腦無法發短信。請複製訂單內容，再用手機發短信到",copy:"複製訂單",copied:"已複製",clearDone:"已發送，清空訂貨單",openSms:"打開短信",pdfCopy:"PDF",sub:"產品目錄",search:"搜尋品名、產品編號或品牌…",browse:"按部門瀏覽",all:"全部",items:"項",
     add:"加入",added:"已加入訂貨單",cart:"訂貨單",cartEmpty:"訂貨單是空的。請瀏覽目錄並按「加入」。",
     remove:"移除",brand:"品牌",pack:"包裝",size:"規格／數量",code:"目錄代碼",sku:"產品編號",unit:"計價單位",
     results:"個結果：",noResults:"找不到產品。請試其他名稱、產品編號或品牌。",
-    showMore:"顯示更多",home:"首頁",orderInfo:"訂貨單資料",customer:"客戶（店名）",shipTo:"送貨地址",
-    acno:"客戶編號 A/C No.",pono:"採購單號 P.O. No.",carrier:"運輸公司",collect:"運費到付 Collect",prepaid:"運費預付 Prepaid",special:"特別指示",
-    orderNo:"訂單編號（可留空）",date:"日期",makePdf:"生成訂貨單（PDF）",share:"分享 PDF",download:"下載 PDF",
+    showMore:"顯示更多",home:"首頁",orderInfo:"訂貨單資料",acno:"客戶編號 A/C No.",pono:"採購單號 P.O. No.",carrier:"運輸公司",collect:"運費到付 Collect",prepaid:"運費預付 Prepaid",orderNo:"訂單編號（可留空）",date:"日期",makePdf:"生成訂貨單（PDF）",share:"分享 PDF",download:"下載 PDF",
     preview:"訂貨單預覽",lines:"項",cases:"總數量",clear:"清空",confirmClear:"確定要清空訂貨單嗎？",
     noShare:"此裝置不支援分享，已改為下載 PDF。",language:"語言",
     tip:"提示：下單時請提供黃色的產品編號。",newItem:"新品",featured:"精選",featNote:"Calgary 現貨充足",featOnly:"只看精選",featTitle:"Calgary 精選",featSub:"貨源充足",allProducts:"所有產品",allNote:"可能需要調貨／未必有貨",maybe:"可能需調貨",start:"請選擇",
-    hint:"價格以公司確認為準。訂貨單送達我們後才算正式下單。",
     alsoIn:"亦見於",qty:"數量",textSize:"字體大小",back:"返回"},
-  zh_hans: {sub:"产品目录",search:"搜索品名、产品编号或品牌…",browse:"按部门浏览",all:"全部",items:"项",
+  zh_hans: {customer:"店名",shipTo:"地址",special:"备注（选填）",hint:"我们收到订货单后，会致电与您确认，并提供最新报价。",contact:"联系人",phone:"电话",fillAll:"请填写店名、地址、联系人和电话。",badPhone:"请输入正确的电话号码。",sendOrder:"以短信发送订单",smsTitle:"还差一步",smsOpened:"已打开短信，订单内容已经填好，请在短信中按「发送」。",notOpened:"如果短信没有打开，请复制订单内容，发短信到",desktop:"电脑无法发短信。请复制订单内容，再用手机发短信到",copy:"复制订单",copied:"已复制",clearDone:"已发送，清空订货单",openSms:"打开短信",pdfCopy:"PDF",sub:"产品目录",search:"搜索品名、产品编号或品牌…",browse:"按部门浏览",all:"全部",items:"项",
     add:"加入",added:"已加入订货单",cart:"订货单",cartEmpty:"订货单是空的。请浏览目录并点「加入」。",
     remove:"移除",brand:"品牌",pack:"包装",size:"规格／数量",code:"目录代码",sku:"产品编号",unit:"计价单位",
     results:"个结果：",noResults:"找不到产品。请试其他名称、产品编号或品牌。",
-    showMore:"显示更多",home:"首页",orderInfo:"订货单资料",customer:"客户（店名）",shipTo:"送货地址",
-    acno:"客户编号 A/C No.",pono:"采购单号 P.O. No.",carrier:"运输公司",collect:"运费到付 Collect",prepaid:"运费预付 Prepaid",special:"特别说明",
-    orderNo:"订单编号（可留空）",date:"日期",makePdf:"生成订货单（PDF）",share:"分享 PDF",download:"下载 PDF",
+    showMore:"显示更多",home:"首页",orderInfo:"订货单资料",acno:"客户编号 A/C No.",pono:"采购单号 P.O. No.",carrier:"运输公司",collect:"运费到付 Collect",prepaid:"运费预付 Prepaid",orderNo:"订单编号（可留空）",date:"日期",makePdf:"生成订货单（PDF）",share:"分享 PDF",download:"下载 PDF",
     preview:"订货单预览",lines:"项",cases:"总数量",clear:"清空",confirmClear:"确定要清空订货单吗？",
     noShare:"此设备不支持分享，已改为下载 PDF。",language:"语言",
     tip:"提示：下单时请提供黄色的产品编号。",newItem:"新品",featured:"精选",featNote:"Calgary 现货充足",featOnly:"只看精选",featTitle:"Calgary 精选",featSub:"货源充足",allProducts:"所有产品",allNote:"可能需要调货／未必有货",maybe:"可能需调货",start:"请选择",
-    hint:"价格以公司确认为准。订货单送达我们后才算正式下单。",
     alsoIn:"也见于",qty:"数量",textSize:"字体大小",back:"返回"},
-  vi: {sub:"Danh mục sản phẩm",search:"Tìm tên, mã hàng hoặc thương hiệu…",browse:"Xem theo ngành hàng",all:"Tất cả",items:"mặt hàng",
+  vi: {customer:"Tên cửa hàng",shipTo:"Địa chỉ",special:"Ghi chú (không bắt buộc)",hint:"Sau khi nhận được phiếu đặt hàng, chúng tôi sẽ gọi điện xác nhận và báo giá mới nhất.",contact:"Người liên hệ",phone:"Số điện thoại",fillAll:"Vui lòng điền tên cửa hàng, địa chỉ, người liên hệ và số điện thoại.",badPhone:"Vui lòng nhập số điện thoại hợp lệ.",sendOrder:"Gửi đơn hàng qua tin nhắn",smsTitle:"Sắp xong",smsOpened:"Ứng dụng tin nhắn đã mở với đơn hàng điền sẵn. Vui lòng bấm Gửi.",notOpened:"Nếu ứng dụng tin nhắn không mở, hãy sao chép đơn hàng và nhắn tới",desktop:"Máy tính không gửi được tin nhắn. Hãy sao chép đơn hàng và nhắn từ điện thoại tới",copy:"Sao chép đơn hàng",copied:"Đã sao chép",clearDone:"Đã gửi — xóa danh sách",openSms:"Mở tin nhắn",pdfCopy:"PDF",sub:"Danh mục sản phẩm",search:"Tìm tên, mã hàng hoặc thương hiệu…",browse:"Xem theo ngành hàng",all:"Tất cả",items:"mặt hàng",
     add:"Thêm",added:"Đã thêm vào phiếu đặt hàng",cart:"Phiếu đặt hàng",cartEmpty:"Phiếu đặt hàng đang trống. Hãy xem danh mục và bấm “Thêm”.",
     remove:"Xóa",brand:"Thương hiệu",pack:"Quy cách",size:"Cỡ / số con",code:"Mã danh mục",sku:"Mã hàng",unit:"Đơn vị bán",
     results:"kết quả cho",noResults:"Không tìm thấy sản phẩm. Hãy thử từ khác, mã hàng hoặc thương hiệu.",
-    showMore:"Xem thêm",home:"Trang chủ",orderInfo:"Thông tin phiếu đặt hàng",customer:"Khách hàng (tên cửa hàng)",shipTo:"Địa chỉ giao hàng",
-    acno:"Mã khách hàng (A/C No.)",pono:"Số P.O.",carrier:"Đơn vị vận chuyển",collect:"Người nhận trả cước (Collect)",prepaid:"Trả trước (Prepaid)",special:"Ghi chú đặc biệt",
-    orderNo:"Số đơn hàng (có thể để trống)",date:"Ngày",makePdf:"Tạo phiếu đặt hàng (PDF)",share:"Chia sẻ PDF",download:"Tải PDF",
+    showMore:"Xem thêm",home:"Trang chủ",orderInfo:"Thông tin phiếu đặt hàng",acno:"Mã khách hàng (A/C No.)",pono:"Số P.O.",carrier:"Đơn vị vận chuyển",collect:"Người nhận trả cước (Collect)",prepaid:"Trả trước (Prepaid)",orderNo:"Số đơn hàng (có thể để trống)",date:"Ngày",makePdf:"Tạo phiếu đặt hàng (PDF)",share:"Chia sẻ PDF",download:"Tải PDF",
     preview:"Xem trước phiếu đặt hàng",lines:"dòng",cases:"tổng số lượng",clear:"Xóa hết",confirmClear:"Xóa tất cả mặt hàng khỏi phiếu?",
     noShare:"Thiết bị không hỗ trợ chia sẻ — đã tải PDF xuống.",language:"Ngôn ngữ",
     tip:"Mẹo: khi đặt hàng, hãy cho chúng tôi biết mã hàng màu vàng.",newItem:"MỚI",featured:"Chọn lọc",featNote:"Có sẵn nhiều tại Calgary",featOnly:"Chỉ hàng chọn lọc",featTitle:"Hàng chọn lọc Calgary",featSub:"Luôn có sẵn",allProducts:"Tất cả sản phẩm",allNote:"Có thể cần điều hàng / không phải lúc nào cũng có",maybe:"Có thể cần điều hàng",start:"Chọn danh mục",
-    hint:"Giá do văn phòng xác nhận. Đơn hàng chỉ có hiệu lực khi chúng tôi nhận được phiếu này.",
     alsoIn:"Cũng có trong",qty:"SL",textSize:"Cỡ chữ",back:"Quay lại"}
 };
 
@@ -465,20 +459,16 @@ function viewCart(){
         <div class="meta">${p.brand ? `<span><b>${esc(p.brand)}</b></span>` : ""}${p.pack ? `<span>${esc(p.pack)}</span>` : ""}${p.size ? `<span>${esc(p.size)}</span>` : ""}</div></div>
       <div class="actions" style="padding:0">${qtyControl(p.sku, cart[p.sku])}</div>
       <button class="rm" data-rm="${esc(p.sku)}">${t("remove")}</button></div>`).join("");
-  const f = (k, label, full, type) => `<label class="${full ? "full" : ""}">${label}<input data-info="${k}" type="${type || "text"}" value="${esc(info[k] || "")}"></label>`;
-  if (!info.date) info.date = today();
+  const f = (k, label, type, ac) => `<label class="full" data-field="${k}"><span>${label} <span class="req">*</span></span><input data-info="${k}" type="${type || "text"}" autocomplete="${ac || "on"}" value="${esc(info[k] || "")}"></label>`;
   return `<div style="display:flex;align-items:center;gap:10px"><h1 style="flex:1">🧾 ${t("cart")}</h1><button class="rm" id="clearcart">${t("clear")}</button></div>
     <p class="muted" style="margin:0 0 12px">${items.length} ${t("lines")} · ${t("cases")}: ${total}</p>
     <div class="cartlist">${list}</div>
     <h2>${t("orderInfo")}</h2>
     <div class="form">
-      ${f("customer", t("customer"), true)}${f("shipTo", t("shipTo"), true)}
-      ${f("acno", t("acno"))}${f("pono", t("pono"))}
-      ${f("carrier", t("carrier"))}${f("date", t("date"), false, "date")}
-      ${f("orderNo", t("orderNo"))}
-      <div class="radio"><label><input type="radio" name="freight" value="collect" ${info.freight === "collect" ? "checked" : ""}>${t("collect")}</label>
-        <label><input type="radio" name="freight" value="prepaid" ${info.freight === "prepaid" ? "checked" : ""}>${t("prepaid")}</label></div>
+      ${f("customer", t("customer"), "text", "organization")}${f("shipTo", t("shipTo"), "text", "street-address")}
+      ${f("contact", t("contact"), "text", "name")}${f("phone", t("phone"), "tel", "tel")}
       <label class="full">${t("special")}<textarea data-info="special">${esc(info.special || "")}</textarea></label>
+      <div class="formerr full hidden" id="formerr"></div>
     </div>
     <p class="note" style="margin-top:14px">ℹ️ ${t("hint")}</p>`;
 }
@@ -498,7 +488,7 @@ function route(){
     else if (h.startsWith("#c-")) html = viewCat(h.slice(3));
     else if (h === "#featured") html = viewFeatured();
     else if (h === "#all") html = viewAll();
-    else if (h === "#cart") { html = viewCart(); if (Object.keys(cart).length){ bb.classList.remove("hidden"); $("#bottomin").innerHTML = `<button class="primary" id="mkpdf">📄 ${t("makePdf")}</button>`; } }
+    else if (h === "#cart") { html = viewCart(); if (Object.keys(cart).length){ bb.classList.remove("hidden"); $("#bottomin").innerHTML = `<button class="primary" id="sendsms">📩 ${t("sendOrder")}</button><button class="secondary" id="mkpdf" title="${t("makePdf")}">📄 ${t("pdfCopy")}</button>`; } }
     else html = viewHome();
   }
   $("#qclr").classList.toggle("hidden", !$("#q").value);
@@ -521,7 +511,10 @@ document.addEventListener("click", e => {
   if (el.id === "more"){ shown += 60; route(); return; }
   if (el.id === "clearcart"){ openSheet(`<h2 style="margin-top:4px">${t("confirmClear")}</h2><div style="display:flex;gap:10px;margin-top:16px"><button class="primary" id="clearyes" style="background:var(--danger)">${t("clear")}</button><button class="secondary" onclick="closeSheet()">${t("back")}</button></div>`); return; }
   if (el.id === "clearyes"){ cart = {}; saveCart(); closeSheet(); route(); return; }
-  if (el.id === "mkpdf"){ makeOrderForm(); return; }
+  if (el.id === "mkpdf"){ if (checkForm()) makeOrderForm(); return; }
+  if (el.id === "sendsms"){ sendSms(); return; }
+  if (el.id === "copyorder"){ copyOrder(el); return; }
+  if (el.id === "cleardone"){ cart = {}; saveCart(); closeSheet(); go("#home"); return; }
   if (el.classList.contains("card") && !e.target.closest(".actions")) { openDetail(d.sku); return; }
 });
 document.addEventListener("change", e => {
@@ -529,7 +522,7 @@ document.addEventListener("change", e => {
   if (el.dataset.set){ const v = Math.max(0, parseInt(el.value || "0", 10) || 0); if (v) cart[el.dataset.set] = v; else delete cart[el.dataset.set]; saveCart(); if (!v) refreshCard(el.dataset.set); }
   if (el.name === "freight"){ info.freight = el.value; LS.set("info", info); }
 });
-document.addEventListener("input", e => { const k = e.target.dataset.info; if (k){ info[k] = e.target.value; LS.set("info", info); } });
+document.addEventListener("input", e => { const k = e.target.dataset.info; if (k){ info[k] = e.target.value; LS.set("info", info); const l = e.target.closest("label"); if (l) l.classList.remove("bad"); } });
 let qTimer;
 $("#q").addEventListener("input", e => {
   clearTimeout(qTimer); const v = e.target.value;
@@ -574,6 +567,59 @@ function openDetail(sku){
 }
 
 /* =====================================================================
+   SEND ORDER BY SMS
+   A web page can only open the phone's message app with the text filled in;
+   the customer still taps Send (iPhone and Android both require this).
+   ===================================================================== */
+const REQUIRED = ["customer", "shipTo", "contact", "phone"];
+function checkForm(){
+  let bad = REQUIRED.filter(k => !(info[k] || "").trim());
+  const digits = (info.phone || "").replace(/\D/g, "");
+  let msg = bad.length ? t("fillAll") : "";
+  if (!bad.length && digits.length < 7){ bad = ["phone"]; msg = t("badPhone"); }
+  document.querySelectorAll(".form label[data-field]").forEach(l => l.classList.toggle("bad", bad.includes(l.dataset.field)));
+  const e = $("#formerr");
+  if (e){ e.textContent = msg ? "⚠️ " + msg : ""; e.classList.toggle("hidden", !msg); }
+  if (bad.length){ const first = document.querySelector(`[data-info="${bad[0]}"]`); if (first){ first.scrollIntoView({ block: "center" }); first.focus({ preventScroll: true }); } return false; }
+  return true;
+}
+function orderText(){
+  const items = Object.keys(cart).map(s => DB.bySku[s.toUpperCase()]).filter(Boolean);
+  const qty = items.reduce((n, p) => n + (+cart[p.sku] || 0), 0);
+  const L = [`TFI 訂單 ORDER ${today()}`,
+    `店名 Store: ${info.customer.trim()}`, `地址 Address: ${info.shipTo.trim()}`,
+    `聯絡人 Contact: ${info.contact.trim()}`, `電話 Phone: ${info.phone.trim()}`, "------"];
+  items.forEach((p, i) => L.push(`${i + 1}. #${p.sku} x${cart[p.sku]} | ${[p.brand, p.description, p.pack, p.size].filter(Boolean).join(" | ")}`));
+  L.push("------", `共 Total: ${items.length} 項 items, ${qty} 件 qty`);
+  if ((info.special || "").trim()) L.push(`備註 Notes: ${info.special.trim()}`);
+  return L.join("\n");
+}
+const isIOS = () => /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+const isPhone = () => isIOS() || /Android/i.test(navigator.userAgent);
+function smsUrl(text){ return `sms:${CONFIG.orderSms}${isIOS() ? "&" : "?"}body=${encodeURIComponent(text)}`; }
+let lastText = "";
+function sendSms(){
+  if (!checkForm()) return;
+  lastText = orderText();
+  const phone = isPhone();
+  if (phone) location.href = smsUrl(lastText);
+  openSheet(`<button class="close" onclick="closeSheet()">✕</button><h2 style="margin-top:4px">${phone ? "📩 " + t("smsTitle") : "📋 " + t("sendOrder")}</h2>
+    ${phone ? `<p style="font-size:1.05rem">${t("smsOpened")}</p>` : ""}
+    <p class="muted">${phone ? t("notOpened") : t("desktop")} <b style="white-space:nowrap">${esc(CONFIG.orderSmsShow)}</b></p>
+    <div class="smsbox">${esc(lastText)}</div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <button class="secondary" id="copyorder">📋 ${t("copy")}</button>
+      ${phone ? "" : `<a class="secondary" style="text-decoration:none" href="${esc(smsUrl(lastText))}">💬 ${t("openSms")}</a>`}
+    </div>
+    <p style="margin-top:16px"><button class="primary" id="cleardone" style="width:100%">✓ ${t("clearDone")}</button></p>`);
+}
+async function copyOrder(btn){
+  try { await navigator.clipboard.writeText(lastText); }
+  catch (e) { const ta = document.createElement("textarea"); ta.value = lastText; document.body.appendChild(ta); ta.select(); try { document.execCommand("copy"); } catch (x) {} ta.remove(); }
+  btn.textContent = "✓ " + t("copied");
+}
+
+/* =====================================================================
    ORDER FORM → canvas pages → PDF (Letter, landscape)
    Drawn on canvas so Chinese / Vietnamese text renders correctly.
    ===================================================================== */
@@ -604,7 +650,7 @@ function drawPage(rows, pageNo, pageCount){
   font(32, 600); g.fillText("ORDER No.", rx + 0.35 * k, 0.75 * k); line(rx + 2.05 * k, 0.77 * k, W - M, 0.77 * k);
   fit(info.orderNo, rx + 2.15 * k, 0.72 * k, 1.8 * k, 32, 600);
   g.fillText("DATE :", rx + 0.35 * k, 1.25 * k); font(32, 600); line(rx + 1.4 * k, 1.27 * k, W - M, 1.27 * k);
-  fit(info.date, rx + 1.5 * k, 1.22 * k, 2.4 * k, 32, 600);
+  fit(today(), rx + 1.5 * k, 1.22 * k, 2.4 * k, 32, 600);
   // customer block
   const y1 = 2.05 * k, y2 = 2.5 * k;
   font(30, 600); g.fillText("CUSTOMER:", M, y1); line(M + 2.0 * k, y1 + 4, M + 5.0 * k, y1 + 4); fit(info.customer, M + 2.05 * k, y1 - 6, 2.9 * k, 32, 600);
@@ -637,7 +683,7 @@ function drawPage(rows, pageNo, pageCount){
   // special instructions (up to 3 lines, to the right of / below the label)
   font(28, 600); const sy0 = bottom + 0.36 * k; g.fillText("SPECIAL  INSTRUCTIONS", L, sy0);
   font(26, 500); const lx = L + g.measureText("SPECIAL  INSTRUCTIONS").width + 60; let sy = sy0, x0 = lx, lines = 0;
-  for (const s of (info.special || "").split(/\n/)){ let rest = s.trim();
+  for (const s of [[info.contact && "Contact: " + info.contact, info.phone && "Tel: " + info.phone].filter(Boolean).join("   "), ...(info.special || "").split(/\n/)]){ let rest = s.trim();
     while (rest && lines < 3){ const maxW = R - x0 - 10; let cut = rest.length; while (g.measureText(rest.slice(0, cut)).width > maxW && cut > 1) cut--;
       g.fillText(rest.slice(0, cut), x0, sy); rest = rest.slice(cut).trimStart(); sy += 36; x0 = lx; lines++; } }
   font(20); g.fillStyle = "#777"; g.textAlign = "right"; g.fillText(`Page ${pageNo} / ${pageCount}   ·   Lines: ${rows.length}`, R, H - 0.18 * k); g.textAlign = "left";
@@ -658,7 +704,7 @@ function makeOrderForm(){
   const doc = new jsPDF({ orientation: "landscape", unit: "in", format: "letter", compress: true });
   canvases.forEach((cv, i) => { if (i) doc.addPage("letter", "landscape"); doc.addImage(cv.toDataURL("image/jpeg", 0.9), "JPEG", 0, 0, 11, 8.5); });
   const safe = (info.customer || "Order").replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-|-$/g, "").slice(0, 40) || "Order";
-  const fname = `TFI-Order-${safe}-${(info.date || today()).replace(/-/g, "")}.pdf`;
+  const fname = `TFI-Order-${safe}-${today().replace(/-/g, "")}.pdf`;
   lastPdf = { blob: doc.output("blob"), name: fname };
   openSheet(`<button class="close" onclick="closeSheet()">✕</button><h2 style="margin-top:4px">${t("preview")}</h2>
     <div class="pages">${canvases.map(c => `<img src="${c.toDataURL("image/jpeg", 0.8)}" alt="">`).join("")}</div>

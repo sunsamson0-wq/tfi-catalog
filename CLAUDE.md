@@ -31,6 +31,11 @@ image, active (N = hidden), is_new (Y), featured (Y), catalog_page`
 - Fish with several Chinese names: main name first, alternative in brackets, e.g. 羅非魚（鯽魚）; other names go in `keywords`.
 - Simplified Chinese uses Mainland terms (巧克力, 草莓, 金枪鱼, 酱油); Traditional uses HK/Canadian grocer terms.
 - Prices are never put in the CSV — the repo is public.
+- Ordering: the cart asks only for store name, address, contact person and phone (all required). The main button
+  「以短信發送訂單」 opens the phone's SMS app to `CONFIG.orderSms` (+1 437-363-1533) with the order text filled in —
+  the customer still taps Send (web pages cannot send SMS silently). iOS uses `sms:NUM&body=`, Android `sms:NUM?body=`;
+  computers get a copy box instead. A smaller PDF button remains.
+- Cart note: 「我們收到訂貨單後，會致電與您確認，並提供最新報價。」
 - Order form PDF mirrors TFI's paper form (Letter landscape, 12 rows/page): Product No, Qty, Brand, Description, Pack, price columns left blank, Office Use.
 
 ## Checking changes
