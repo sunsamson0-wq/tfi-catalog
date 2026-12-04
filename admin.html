@@ -493,6 +493,17 @@ function showPdf(f){
   pv.addEventListener("click", e => { if (e.target === pv || e.target.closest("[data-close]")){ pv.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000); } });
   const sh = pv.querySelector("#pShare"); if (sh) sh.onclick = () => navigator.share({ files: [file], title: f.name }).catch(() => {});
 }
+const QT = {     // customer-facing quote text, by the language the customer ordered in
+  zh_hant: { title: "TFI Foods 報價", no: "單號", store: "店名", total: "合計", delivery: "送貨日期", pending: "（待報價）", confirm: "請回覆確認，謝謝！",
+    units: { CS: "箱", LB: "磅", KG: "公斤", PC: "件" } },
+  zh_hans: { title: "TFI Foods 报价", no: "单号", store: "店名", total: "合计", delivery: "送货日期", pending: "（待报价）", confirm: "请回复确认，谢谢！",
+    units: { CS: "箱", LB: "磅", KG: "公斤", PC: "件" } },
+  en: { title: "TFI Foods Quote", no: "Order No.", store: "Store", total: "Total", delivery: "Delivery date", pending: "(price to follow)", confirm: "Please reply to confirm. Thank you!",
+    units: { CS: "case", LB: "lb", KG: "kg", PC: "pc" } },
+  vi: { title: "Báo giá TFI Foods", no: "Mã đơn", store: "Cửa hàng", total: "Tổng cộng", delivery: "Ngày giao hàng", pending: "(sẽ báo giá)", confirm: "Vui lòng trả lời để xác nhận. Cảm ơn!",
+    units: { CS: "thùng", LB: "lb", KG: "kg", PC: "cái" } }
+};
+const LANG_NAME = { zh_hant: "繁體中文", zh_hans: "简体中文", en: "English", vi: "Tiếng Việt" };
 async function openOrder(no){
   let o; try { o = (await api({ action: "get", orderNo: no })).order; } catch (e) { toast(e.message); return; }
   const ov = document.createElement("div"); ov.className = "overlay";
@@ -501,7 +512,7 @@ async function openOrder(no){
   const prodOpts = current().filter(r => (r.active || "").toUpperCase() !== "N").map(r => `<option value="${esc(r.sku)}">${esc(r.name_zh_hant)} · ${esc(r.pack)}</option>`).join("");
   ov.innerHTML = `<div class="sheet" style="max-width:980px"><button class="x" data-close>✕</button>
     <h2>訂單 <span class="sku">${esc(o.order_no)}</span></h2>
-    <p class="hint" style="margin:0 0 12px">建立於 ${esc(o.created_at)} · 經 ${esc(o.channel || "—")} 發送 · 客戶語言 ${esc(o.lang || "—")}${o.updated_at ? ` · 最後修改 ${esc(o.updated_at)}` : ""}</p>
+    <p class="hint" style="margin:0 0 12px">建立於 ${esc(o.created_at)} · 經 ${esc(o.channel || "—")} 發送 · 客戶語言 ${esc(LANG_NAME[o.lang] || o.lang || "—")}${o.updated_at ? ` · 最後修改 ${esc(o.updated_at)}` : ""}</p>
     <div class="grid">
       <label>狀態<select data-of="status">${STATUSES.map(x => `<option ${x === o.status ? "selected" : ""}>${x}</option>`).join("")}</select></label>
       ${f("ac_no", "客戶編號 A/C No.")}${f("po_no", "P.O. No.")}${f("carrier", "運輸公司 Carrier")}${f("delivery_date", "送貨日期", "date")}
@@ -516,7 +527,7 @@ async function openOrder(no){
     <div id="oErr" class="err hidden" style="margin-top:12px"></div>
     <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px">
       <button class="btn" id="oSave">💾 儲存</button>
-      <button class="btn alt" id="oWa">🟢 WhatsApp 報價給客戶</button>
+      <button class="btn alt" id="oWa">🟢 WhatsApp 報價給客戶（${esc(LANG_NAME[o.lang] || "繁體中文")}）</button>
       <button class="btn alt" id="oCopy">📋 複製報價</button>
       <button class="btn alt" id="oPdf">📄 Order Form PDF</button>
       <span style="flex:1"></span><button class="btn alt" data-close>關閉</button>
@@ -553,13 +564,15 @@ async function openOrder(no){
     ov.querySelector("#oadd").value = ""; draw();
   };
   const fields = () => { const out = {}; ov.querySelectorAll("[data-of]").forEach(el => out[el.dataset.of] = el.value.trim()); lines.forEach(l => { if (!l.unit) l.unit = "CS"; }); out.lines = lines; return out; };
-  const quote = () => {
-    const fv = fields(), L = [`TFI Foods 報價 Quote — 單號 ${o.order_no}`, `店名 Store: ${fv.store}`, "------"];
-    lines.forEach((l, i) => L.push(`${i + 1}. #${l.sku} ${l.name || ""} x${l.qty}${l.price !== "" ? ` @ $${money(l.price)}/${l.unit || "CS"}` : ""}${l.amount !== "" ? ` = $${money(l.amount)}` : " （待報價）"}`));
+  const quote = () => {           // in the language the customer ordered in
+    const fv = fields(), q = QT[o.lang] || QT.zh_hant, u = x => q.units[String(x || "CS").toUpperCase()] || x;
+    const nameOf = l => { const r = current().find(x => x.sku.toUpperCase() === String(l.sku).toUpperCase()); return (r && (r["name_" + (QT[o.lang] ? o.lang : "zh_hant")] || r.name_en)) || l.name || ""; };
+    const L = [`${q.title} — ${q.no} ${o.order_no}`, `${q.store}: ${fv.store}`, "------"];
+    lines.forEach((l, i) => L.push(`${i + 1}. #${l.sku} ${nameOf(l)}${l.desc ? ` (${l.desc})` : ""} x${l.qty}${l.price !== "" && l.price != null ? ` @ $${money(l.price)}/${u(l.unit)}` : ""}${l.amount !== "" && l.amount != null ? ` = $${money(l.amount)}` : ` ${q.pending}`}`));
     const s = lines.reduce((a, l) => a + (+l.amount || 0), 0);
-    L.push("------", `合計 Total: $${s.toFixed(2)}`);
-    if (fv.delivery_date) L.push(`送貨日期 Delivery: ${fv.delivery_date}`);
-    L.push("請回覆確認，謝謝！Please reply to confirm. Thank you!");
+    L.push("------", `${q.total}: $${s.toFixed(2)}`);
+    if (fv.delivery_date) L.push(`${q.delivery}: ${fv.delivery_date}`);
+    L.push(q.confirm);
     return L.join("\n");
   };
   ov.querySelector("#oSave").onclick = async () => {

@@ -52,7 +52,8 @@ image, active (N = hidden), is_new (Y), featured (Y), promo (Y = home-page 特�
   a local number `TFIyyMMdd-Whhmmss` is used so ordering never breaks. The number is shown big and put at the top of the message.
 - Admin 「📋 訂單」 tab: list/search orders, edit status, A/C No., P.O., carrier, delivery date, office notes, lines with
   price/unit/amount; saves back to the sheet (`update`). Admin actions need the ADMIN_KEY set in the script's Script Properties.
-  「WhatsApp 報價給客戶」 sends the priced quote to the customer's phone. Prices live only in the private Google Sheet.
+  「WhatsApp 報價給客戶」 / 「複製報價」 write the quote in the language the customer ordered in (sheet column `lang`; product names
+  from products.csv, units localized; falls back to 繁體) and send it to the customer's phone. Prices live only in the private Google Sheet.
   「⚙️ 訂單設定」 edits orderApi / whatsapp / wechatId in `data/settings.json` (published with the next 發佈).
 - Cart page opens with a large notice: 「先詢價，後下單 — 選好想要的貨品並發送給我們，我們會以電話或訊息為您提供最新報價，經您確認後才會正式下單。」
 - Order form PDF mirrors TFI's paper form (Letter landscape, 12 rows/page): Product No, Qty, Brand, Description, Pack, price columns left blank, Office Use.
