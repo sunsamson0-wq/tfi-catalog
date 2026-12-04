@@ -641,39 +641,44 @@ function drawPage(rows, pageNo, pageCount){
     if (g.measureText(s).width > maxW){ while (s.length > 1 && g.measureText(s + "…").width > maxW) s = s.slice(0, -1); s += "…"; }
     g.textAlign = align || "left"; g.fillText(s, x, y); g.textAlign = "left"; };
   const line = (x1, y1, x2, y2, w) => { g.lineWidth = w || 2; g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke(); };
-  const M = 0.45 * k;
+  const M = 0.45 * k, L = M - 0.1 * k, R = W - M + 0.1 * k;   // L..R = table edges; header aligns to them
   // header
-  font(62, 800); g.textAlign = "center"; g.fillText("ORDER FORM", W / 2 - 40, 0.75 * k); g.textAlign = "left";
+  font(62, 800); g.textAlign = "center"; g.fillText("ORDER FORM", W / 2 - 40, 0.75 * k + 4); g.textAlign = "left";
   // company logo (image) with address beside it; falls back to text if the image is missing
   const logo = LOGO.img && LOGO.img.complete && LOGO.img.naturalWidth ? LOGO.img : null;
   let cx = M;
   if (logo){
     const lh = 90, lw = Math.round(logo.naturalWidth * lh / logo.naturalHeight), ly = 0.9 * k;
     g.imageSmoothingEnabled = true; g.imageSmoothingQuality = "high";
-    g.drawImage(logo, M, ly, lw, lh);
-    cx = M + lw + 34;
+    g.drawImage(logo, L, ly, lw, lh);
+    cx = L + lw + 34;
     font(24); g.fillStyle = "#333"; g.fillText(CONFIG.address, cx, ly + 24); g.fillText(CONFIG.phone, cx, ly + 56); g.fillText(CONFIG.web, cx, ly + 88); g.fillStyle = "#222";
   } else {
-    font(44, 700); g.fillText(CONFIG.company + "  " + CONFIG.companyZh, M, 1.2 * k);
-    font(24); g.fillText(CONFIG.address, M, 1.2 * k + 40); g.fillText(CONFIG.phone, M, 1.2 * k + 72); g.fillText(CONFIG.web, M, 1.2 * k + 104);
+    font(44, 700); g.fillText(CONFIG.company + "  " + CONFIG.companyZh, L, 1.2 * k);
+    font(24); g.fillText(CONFIG.address, L, 1.2 * k + 40); g.fillText(CONFIG.phone, L, 1.2 * k + 72); g.fillText(CONFIG.web, L, 1.2 * k + 104);
   }
-  // order no / date
-  const rx = W - M - 4.0 * k;
-  font(32, 600); g.fillText("ORDER No.", rx + 0.35 * k, 0.75 * k); line(rx + 2.05 * k, 0.77 * k, W - M, 0.77 * k);
-  fit(info.orderNo, rx + 2.15 * k, 0.72 * k, 1.8 * k, 32, 600);
-  g.fillText("DATE :", rx + 0.35 * k, 1.25 * k); font(32, 600); line(rx + 1.4 * k, 1.27 * k, W - M, 1.27 * k);
-  fit(today(), rx + 1.5 * k, 1.22 * k, 2.4 * k, 32, 600);
-  // customer block
+  // ---- header grid: everything aligns to the table's outer edges L..R ----
+  const label = (txt, x, y) => { font(30, 600); g.fillText(txt, x, y); };
+  const under = (x1, x2, y) => line(x1, y + 8, x2, y + 8, 2);
+  // order no / date (right block): labels share one x, underlines share one start
+  const RX = R - 4.0 * k, FX = RX + 1.45 * k, yA = 0.75 * k, yB = 1.25 * k;
+  label("ORDER No.", RX, yA); under(FX, R, yA); fit(info.orderNo, FX + 10, yA - 4, R - FX - 20, 30, 600);
+  label("DATE :", RX, yB); under(FX, R, yB); fit(today(), FX + 10, yB - 4, R - FX - 20, 30, 600);
+  // customer rows: three columns, two rows
   const y1 = 2.05 * k, y2 = 2.5 * k;
-  font(30, 600); g.fillText("CUSTOMER:", M, y1); line(M + 2.0 * k, y1 + 4, M + 5.0 * k, y1 + 4); fit(info.customer, M + 2.05 * k, y1 - 6, 2.9 * k, 32, 600);
-  font(30, 600); g.fillText("SHIP TO:", M + 0.3 * k, y2); line(M + 2.0 * k, y2 + 4, M + 5.0 * k, y2 + 4); fit(info.shipTo, M + 2.05 * k, y2 - 6, 2.9 * k, 28, 500);
-  font(30, 600); g.fillText("A/C No.", M + 5.25 * k, y1); g.lineWidth = 3; g.strokeRect(M + 6.25 * k, y1 - 0.38 * k, 1.5 * k, 0.48 * k); fit(info.acno, M + 6.32 * k, y1 - 4, 1.36 * k, 30, 600);
-  font(30, 600); g.fillText("CARRIER:", M + 5.25 * k, y2); line(M + 6.6 * k, y2 + 4, M + 8.0 * k, y2 + 4); fit(info.carrier, M + 6.65 * k, y2 - 6, 1.35 * k, 28, 500);
-  font(30, 600); g.fillText("P.O. No.", M + 7.95 * k, y1 - 0.12 * k); g.strokeRect(M + 8.85 * k, y1 - 0.55 * k, 1.25 * k, 0.48 * k); fit(info.pono, M + 8.92 * k, y1 - 0.2 * k, 1.12 * k, 30, 600);
-  const cb = (x, y, label, on) => { g.lineWidth = 2; g.strokeRect(x, y - 24, 26, 26); if (on){ font(28, 800); g.fillText("✓", x + 2, y); } font(24); g.fillText(label, x + 36, y); };
-  cb(M + 8.95 * k, y1 + 0.1 * k, "Collect", info.freight === "collect"); cb(M + 8.95 * k, y1 + 0.38 * k, "Prepaid", info.freight === "prepaid");
+  const F1 = L + 1.85 * k, E1 = L + 4.9 * k;                 // column 1 field
+  const C2 = L + 5.15 * k, F2 = C2 + 1.05 * k, E2 = F2 + 1.5 * k; // column 2
+  const C3 = L + 7.95 * k, F3 = C3 + 0.95 * k;                 // column 3 (ends at R)
+  const box = (x1, x2, y) => { g.lineWidth = 3; g.strokeRect(x1, y - 50, x2 - x1, 70); };
+  label("CUSTOMER:", L, y1); under(F1, E1, y1); fit(info.customer, F1 + 10, y1 - 4, E1 - F1 - 20, 30, 600);
+  label("SHIP TO:", L, y2);  under(F1, E1, y2); fit(info.shipTo, F1 + 10, y2 - 4, E1 - F1 - 20, 28, 500);
+  label("A/C No.", C2, y1);  box(F2, E2, y1);   fit(info.acno, F2 + 12, y1 - 4, E2 - F2 - 24, 30, 600);
+  label("CARRIER:", C2, y2); under(F2, E2, y2); fit(info.carrier, F2 + 10, y2 - 4, E2 - F2 - 20, 28, 500);
+  label("P.O. No.", C3, y1); box(F3, R, y1);    fit(info.pono, F3 + 12, y1 - 4, R - F3 - 24, 30, 600);
+  const cb = (x, y, txt, on) => { g.lineWidth = 2; g.strokeRect(x, y - 24, 26, 26); if (on){ font(28, 800); g.fillText("✓", x + 2, y); } font(26); g.fillText(txt, x + 38, y); };
+  cb(C3, y2, "Collect", info.freight === "collect"); cb(C3 + 1.25 * k, y2, "Prepaid", info.freight === "prepaid");
   // table
-  const top = 2.75 * k, headH = 0.5 * k, rowH = 0.35 * k, n = CONFIG.rowsPerPage, bottom = top + headH + rowH * n, L = M - 0.1 * k, R = W - M + 0.1 * k;
+  const top = 2.75 * k, headH = 0.5 * k, rowH = 0.35 * k, n = CONFIG.rowsPerPage, bottom = top + headH + rowH * n;
   const cols = [1.25, 0.8, 1.3, 3.55, 1.05, 1.05, 1.0, 1.1]; const tot = cols.reduce((a, b) => a + b, 0); const unit = (R - L) / tot;
   const xs = [L]; cols.forEach(c => xs.push(xs[xs.length - 1] + c * unit));
   g.lineWidth = 3; line(L, top, R, top, 3); line(L, top + headH, R, top + headH, 3); line(L, bottom, R, bottom, 3);
