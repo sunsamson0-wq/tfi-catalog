@@ -110,6 +110,45 @@ def translate(rows, todo, cats):
         print(f"  translated {min(i + BATCH, len(todo))}/{len(todo)}")
     return done
 
+DESC_SYSTEM = """You write short product descriptions for TFI Foods' online catalog (frozen seafood and Asian groceries, Calgary).
+Readers are supermarket and restaurant owners. For each product write ONE or TWO sentences: what it is, what makes it good
+(quality, texture, convenience) and what dishes it suits. Do not mention pack sizes, prices or stock. No exaggerated claims.
+Write zh_hant (Hong Kong / Canadian Chinese grocer wording, about 30-60 characters), zh_hans (Mainland wording),
+en (15-35 words) and vi (natural Vietnamese)."""
+DESC_SCHEMA = {"type": "object", "additionalProperties": False, "required": ["items"], "properties": {"items": {"type": "array", "items": {
+    "type": "object", "additionalProperties": False, "required": ["key", "zh_hant", "zh_hans", "en", "vi"],
+    "properties": {k: {"type": "string"} for k in ["key", "zh_hant", "zh_hans", "en", "vi"]}}}}}
+DESC_FILE = f"{ROOT}/data/descriptions.csv"
+
+def describe_missing(rows, cats):
+    """Write descriptions for about_keys that have none yet (or whose four texts were cleared)."""
+    import anthropic
+    dcols, drows = read_csv(DESC_FILE) if os.path.exists(DESC_FILE) else (["key", "zh_hant", "zh_hans", "en", "vi"], [])
+    have = {d["key"]: d for d in drows}
+    todo = {}
+    for r in rows:
+        k = r.get("about_key")
+        if k and (r.get("active") or "Y").upper() != "N" and not any((have.get(k) or {}).get(l) for l in ("zh_hant", "en")):
+            todo.setdefault(k, r)
+    if not todo: print("descriptions: none missing"); return
+    print(f"writing {len(todo)} description(s) with Claude…")
+    client = anthropic.Anthropic(); items = list(todo.items())
+    for i in range(0, len(items), 25):
+        chunk = [{"key": k, "name_en": r["name_en"], "name_zh": r["name_zh_hant"], "catalog_code": r["description"], "brand": r["brand"],
+                  "category": cats.get(r["category"], r["category"])} for k, r in items[i:i + 25]]
+        try:
+            resp = client.beta.messages.create(model=MODEL, max_tokens=16000, system=DESC_SYSTEM,
+                betas=["server-side-fallback-2026-07-01"], fallbacks="default",
+                output_config={"effort": "medium", "format": {"type": "json_schema", "schema": DESC_SCHEMA}},
+                messages=[{"role": "user", "content": "Write descriptions for these products. Return one entry per key.\n" + json.dumps(chunk, ensure_ascii=False)}])
+        except anthropic.APIError as e:
+            print(f"  stopped: {e}"); break
+        if resp.stop_reason != "end_turn": print(f"  batch stopped early ({resp.stop_reason})"); continue
+        for x in json.loads(next(b.text for b in resp.content if b.type == "text"))["items"]:
+            if x["key"] in todo: have[x["key"]] = {c: x.get(c, "").strip() for c in ("key", "zh_hant", "zh_hans", "en", "vi")}
+        print(f"  described {min(i + 25, len(items))}/{len(items)}")
+    write_csv(DESC_FILE, dcols, list(have.values()))
+
 REDO = set()
 def main():
     ap = argparse.ArgumentParser()
@@ -118,7 +157,7 @@ def main():
     a = ap.parse_args()
     REDO.update(s.strip().upper() for s in a.redo.split(",") if s.strip())
     cols, rows = read_csv(PRODUCTS)
-    for c in ["sku", "category", "also_in", "brand", "description", "pack", "size", "sell_unit", *NAME_COLS, "keywords", "image", "active", "is_new", "featured", "promo", "audience"]:
+    for c in ["sku", "category", "also_in", "brand", "description", "pack", "size", "sell_unit", *NAME_COLS, "keywords", "about_key", "image", "active", "is_new", "featured", "promo", "audience"]:
         if c not in cols: cols.append(c)
     seen = set()
     for r in rows:
@@ -134,8 +173,10 @@ def main():
     link_photos(rows)
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     from classify_audience import classify
+    from about_keys import about_key
     for r in rows:
         if r["sku"] and not r.get("audience"): r["audience"] = classify(r)
+        if r["sku"] and not r.get("about_key"): r["about_key"] = about_key(r)
     todo = [r for r in rows if r["sku"] and (r["sku"].upper() in REDO or not all(r.get(c) for c in NAME_COLS))]
     if todo and not a.no_ai:
         print(f"translating {len(todo)} product(s) with Claude…")
@@ -145,6 +186,9 @@ def main():
     else:
         print("translations: all products already translated")
     write_csv(PRODUCTS, cols, rows)
+    if not a.no_ai:
+        try: describe_missing(rows, cats)
+        except ImportError: pass
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     import build_standalone; build_standalone.build()
 

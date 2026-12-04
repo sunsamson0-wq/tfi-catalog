@@ -142,6 +142,9 @@ h2{font-size:1.15rem;margin:22px 0 10px}
 .form input,.form textarea{border:1px solid #cfd5d2;border-radius:10px;padding:11px;font-size:1rem;color:var(--ink);background:#fff;width:100%}
 .form textarea{min-height:80px;resize:vertical}
 .req{color:var(--danger)}
+.cdesc{font-size:1rem;line-height:1.55;color:var(--ink-2);margin:2px 0 14px;max-width:760px}
+.fsec + .cdesc{margin-top:-4px}
+.pdesc{background:#f6f7f5;border-left:4px solid var(--green);border-radius:8px;padding:10px 12px;font-size:1rem;line-height:1.6;margin:12px 0 4px}
 .quote{background:var(--green-soft);border:2px solid var(--green);border-radius:16px;padding:16px 18px;margin:4px 0 16px;color:var(--ink)}
 .quote b{display:block;font-size:1.35rem;color:var(--green);margin-bottom:6px;line-height:1.25}
 .quote p{margin:0;font-size:1.08rem;line-height:1.5}
@@ -201,7 +204,7 @@ const CONFIG = {
   logo: "img/tfi-logo.png",            // printed at the top-left of the order form PDF
   orderSms: "+14373631533",          // orders are texted to this number
   orderSmsShow: "437-363-1533",
-  dataFiles: { products: "data/products.csv", categories: "data/categories.csv", groups: "data/groups.csv" }
+  dataFiles: { products: "data/products.csv", categories: "data/categories.csv", groups: "data/groups.csv", descriptions: "data/descriptions.csv", settings: "data/settings.json" }
 };
 
 /* =====================================================================
@@ -303,7 +306,10 @@ function imgSrc(p){ if (!p) return ""; if (window.__IMG && window.__IMG[p]) retu
 
 const fold = s => (s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/g, "d").replace(/[‐-―\-_/(),.*+&]/g, " ");
 async function loadAll(){
-  const [p, c, g] = await Promise.all([loadText(CONFIG.dataFiles.products), loadText(CONFIG.dataFiles.categories), loadText(CONFIG.dataFiles.groups)]);
+  const opt = f => loadText(f).catch(() => "");
+  const [p, c, g, d, st] = await Promise.all([loadText(CONFIG.dataFiles.products), loadText(CONFIG.dataFiles.categories), loadText(CONFIG.dataFiles.groups), opt(CONFIG.dataFiles.descriptions), opt(CONFIG.dataFiles.settings)]);
+  try { DB.settings = st ? JSON.parse(st) : {}; } catch (e) { DB.settings = {}; }
+  DB.desc = {}; if (d) parseCSV(d).forEach(x => { if (x.key) DB.desc[x.key] = x; });
   DB.groups = parseCSV(g).sort((a, b) => +a.order - +b.order);
   DB.groups.forEach(x => DB.groupById[x.id] = x);
   DB.cats = parseCSV(c).sort((a, b) => (DB.groups.indexOf(DB.groupById[a.group]) - DB.groups.indexOf(DB.groupById[b.group])) || (+a.order - +b.order));
@@ -339,6 +345,10 @@ const pname = p => p["name_" + lang] || p.name_en || p.description;
 const UNITS = { KG: {en:"per kg", zh_hant:"每公斤", zh_hans:"每公斤", vi:"theo kg"}, LB: {en:"per lb", zh_hant:"每磅", zh_hans:"每磅", vi:"theo lb"},
   PC: {en:"per piece", zh_hant:"每隻／件", zh_hans:"每只／件", vi:"theo con / cái"}, CS: {en:"per case", zh_hant:"每箱", zh_hans:"每箱", vi:"theo thùng"} };
 const unitLabel = u => { const x = UNITS[(u || "").toUpperCase()]; return x ? x[lang] : u; };
+const showDesc = () => DB.settings && DB.settings.showDescriptions !== false;
+const ltext = (o, prefix) => o ? (o[prefix + lang] || o[prefix + "zh_hant"] || o[prefix + "en"] || "") : "";
+const catDesc = c => showDesc() ? ltext(c, "desc_") : "";
+const prodDesc = p => showDesc() ? ltext(DB.desc[p.about_key], "") : "";
 const cname = c => c ? (c["name_" + lang] || c.name_en) : "";
 function go(h){ if (location.hash === h) route(); else location.hash = h; }
 function toast(msg){ const e = $("#toast"); e.textContent = msg; e.classList.add("show"); clearTimeout(e._t); e._t = setTimeout(() => e.classList.remove("show"), 1600); }
@@ -435,7 +445,7 @@ function viewFeatured(){
     if (!items.length) return "";
     const g = DB.groupById[c.group];
     return `<h2 class="fsec">${g ? g.icon : ""} ${esc(cname(c))} <span class="muted" style="font-weight:400;font-size:.85rem">· ${items.length} ${t("items")}</span></h2>
-      <div class="list">${items.map(productCard).join("")}</div>`;
+      ${catDesc(c) ? `<p class="cdesc">${esc(catDesc(c))}</p>` : ""}<div class="list">${items.map(productCard).join("")}</div>`;
   }).join("");
   return `<div class="crumbs"><button onclick="go('#home')">${t("home")}</button>›</div>
     <h1>⭐ ${t("featTitle")}</h1><p class="muted" style="margin:0 0 10px">✓ ${t("featSub")} · ${all.length} ${t("items")}</p>${chips}${sections}`;
@@ -454,7 +464,7 @@ function viewCat(id){
   const chips = brands.length > 1 || featChip ? `<div class="chips">${featChip}${brands.length > 1 ? `<button class="chip ${brandFilter ? "" : "on"}" data-brand="">${t("all")}</button>${brands.map(b => `<button class="chip ${b === brandFilter ? "on" : ""}" data-brand="${esc(b)}">${esc(b)}</button>`).join("")}` : ""}</div>` : "";
   return `<div class="crumbs"><button onclick="go('#home')">${t("home")}</button>›<button onclick="go('#all')">${t("allProducts")}</button>›<button onclick="go('#g-${g.id}')">${esc(cname(g))}</button>›</div>
     <h1>${esc(cname(c))}</h1><p class="muted" style="margin:0 0 10px">${lang === "en" ? "" : esc(c.name_en) + " · "}${items.length} ${t("items")}</p>
-    ${chips}${renderList(items)}`;
+    ${catDesc(c) ? `<p class="cdesc">${esc(catDesc(c))}</p>` : ""}${chips}${renderList(items)}`;
 }
 function search(q){
   const raw = q.trim(); if (!raw) return [];
@@ -592,6 +602,7 @@ function openDetail(sku){
     <div style="clear:both"></div>
     ${p.image ? `<div class="big" style="background-image:url('${esc(imgSrc(p.image))}')"></div>` : ""}
     <h2 style="margin:14px 0 4px">${esc(pname(p))}</h2>${names}
+    ${prodDesc(p) ? `<p class="pdesc">${esc(prodDesc(p))}</p>` : ""}
     <div class="tagrow" style="margin-top:8px"><span class="sku" style="font-size:1.1rem">#${esc(p.sku)}</span>${p.feat ? `<span class="feat">⭐ ${t("featured")} · ${t("featNote")}</span>` : ""}${p.promo ? `<span class="feat" style="background:#e8590c">🔥 ${t("promoTag")}</span>` : ""}</div>
     <dl class="kv">
       <dt>${t("code")}</dt><dd>${esc(p.description)}</dd>

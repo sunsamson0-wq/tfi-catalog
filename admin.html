@@ -122,6 +122,10 @@ ol li{margin:4px 0}
       <select id="fAud" style="flex:0 1 170px;width:auto"><option value="">客戶類別：全部</option><option value="retail">只限超市</option><option value="restaurant">只限餐廳</option><option value="both">兩者都適用</option></select>
       <button class="btn" id="addBtn">＋ 新增產品</button>
     </div>
+    <div class="tools" style="margin-top:-4px">
+      <label class="chk" style="font-weight:700"><input type="checkbox" id="showDesc">在網站顯示產品及類別描述</label>
+      <button class="btn alt" id="catDescBtn">📝 編輯類別描述</button>
+    </div>
     <div class="stats" id="stats"></div>
     <div class="scroll"><table>
       <thead><tr><th>SKU</th><th class="hide-sm">相片</th><th>品名</th><th class="hide-sm">品牌</th><th class="hide-sm">包裝／規格</th><th class="hide-sm">類別</th></tr></thead>
@@ -141,7 +145,7 @@ ol li{margin:4px 0}
 <script>
 {
 /* ---------------- constants ---------------- */
-const COLS = ["sku","category","also_in","brand","description","pack","size","sell_unit","name_en","name_zh_hant","name_zh_hans","name_vi","keywords","image","active","is_new","featured","promo","audience","catalog_page"];
+const COLS = ["sku","category","also_in","brand","description","pack","size","sell_unit","name_en","name_zh_hant","name_zh_hans","name_vi","keywords","about_key","image","active","is_new","featured","promo","audience","catalog_page"];
 const NAMES = ["name_en","name_zh_hant","name_zh_hans","name_vi"];
 const PRODUCTS = "data/products.csv";
 const LS = { get:(k,d)=>{try{const v=localStorage.getItem("tfiadm."+k);return v==null?d:JSON.parse(v)}catch(e){return d}}, set:(k,v)=>{try{localStorage.setItem("tfiadm."+k,JSON.stringify(v))}catch(e){}}, del:k=>{try{localStorage.removeItem("tfiadm."+k)}catch(e){}} };
@@ -153,6 +157,11 @@ let repo = LS.get("repo", "sunsamson0-wq/tfi-catalog"), token = LS.get("token", 
 let rows = [], cats = [], catById = {}, cols = COLS.slice();
 let changes = {};    // SKU(upper) -> row object | null (deleted)
 let photos = {};     // SKU(upper) -> {b64, dataUrl}
+let descs = {}, descHead = ["key","zh_hant","zh_hans","en","vi"];   // shared product descriptions by about_key
+let descChanges = {};  // key -> row
+let catChanges = {};   // category id -> row
+let settings = {}, settingsChanged = null;
+const DLANG = [["zh_hant","繁體中文"],["zh_hans","简体中文"],["en","English"],["vi","Tiếng Việt"]];
 let shown = 80;
 
 function toast(m){ const e = $("#toast"); e.textContent = m; e.classList.add("show"); clearTimeout(e._t); e._t = setTimeout(() => e.classList.remove("show"), 2200); }
@@ -197,11 +206,16 @@ async function readFile(path){
 /* ---------------- load ---------------- */
 async function loadAll(){
   $("#stats").textContent = "載入中…";
-  const [p, c] = await Promise.all([readFile(PRODUCTS), readFile("data/categories.csv")]);
+  const opt = f => readFile(f).catch(e => { if (e.status === 404) return ""; throw e; });
+  const [p, c, d, st] = await Promise.all([readFile(PRODUCTS), readFile("data/categories.csv"), opt("data/descriptions.csv"), opt("data/settings.json")]);
+  descs = {}; if (d){ const D = parseCSV(d); descHead = D.head; D.rows.forEach(x => { if (x.key) descs[x.key] = x; }); }
+  try { settings = st ? JSON.parse(st) : {}; } catch (e) { settings = {}; }
   const P = parseCSV(p); rows = P.rows; cols = [...P.head, ...COLS.filter(c => !P.head.includes(c))];
   cats = parseCSV(c).rows; catById = Object.fromEntries(cats.map(x => [x.id, x]));
   $("#fcat").innerHTML = `<option value="">全部類別（${cats.length}）</option>` + cats.map(x => `<option value="${esc(x.id)}">${esc(x.name_zh_hant)} · ${esc(x.name_en)}</option>`).join("");
   changes = LS.get("changes:" + repo, {}); photos = {};
+  descChanges = LS.get("descChanges:" + repo, {}); catChanges = LS.get("catChanges:" + repo, {}); settingsChanged = LS.get("settings:" + repo, null);
+  $("#showDesc").checked = (settingsChanged || settings).showDescriptions !== false;
   render();
 }
 function current(){
@@ -210,7 +224,9 @@ function current(){
   for (const [k, v] of Object.entries(changes)){ if (v === null) map.delete(k); else map.set(k, v); }
   return [...map.values()];
 }
-function saveChanges(){ LS.set("changes:" + repo, changes); updateFoot(); }
+function saveChanges(){ LS.set("changes:" + repo, changes); LS.set("descChanges:" + repo, descChanges); LS.set("catChanges:" + repo, catChanges); LS.set("settings:" + repo, settingsChanged); updateFoot(); }
+const descOf = k => descChanges[k] || descs[k] || null;
+const catOf = id => catChanges[id] || catById[id] || null;
 
 /* ---------------- list ---------------- */
 function filtered(){
@@ -247,10 +263,11 @@ function render(){
   $("#more").textContent = `顯示更多（還有 ${list.length - shown}）`;
   updateFoot();
 }
+function pendingCount(){ return Object.keys(changes).length + Object.keys(photos).length + Object.keys(descChanges).length + Object.keys(catChanges).length + (settingsChanged ? 1 : 0); }
 function updateFoot(){
-  const n = Object.keys(changes).length, p = Object.keys(photos).length;
-  $("#foot").classList.toggle("hidden", !n && !p);
-  $("#footMsg").textContent = `${n} 個產品已修改${p ? `、${p} 張新相片` : ""}，尚未發佈。`;
+  const n = Object.keys(changes).length, p = Object.keys(photos).length, d = Object.keys(descChanges).length, c = Object.keys(catChanges).length;
+  $("#foot").classList.toggle("hidden", !pendingCount());
+  $("#footMsg").textContent = [n && `${n} 個產品`, p && `${p} 張相片`, d && `${d} 段產品描述`, c && `${c} 個類別描述`, settingsChanged && "描述顯示設定"].filter(Boolean).join("、") + " 已修改，尚未發佈。";
 }
 
 /* ---------------- editor ---------------- */
@@ -286,6 +303,8 @@ function openEditor(sku){
       ${f("name_zh_hant", "繁體中文")}
       ${f("name_zh_hans", "简体中文")}
       ${f("name_vi", "Tiếng Việt")}
+      <div class="full"><div class="hint" style="margin:6px 0 4px"><b>產品描述</b>（顯示在產品詳情）${r.about_key ? ` · 與 <b>${rows.filter(x => x.about_key === r.about_key).length}</b> 個同類產品共用，改一次全部更新` : " · 這個產品還沒有描述，寫好後會自動建立"}</div>
+        <div class="grid">${DLANG.map(([l, lab]) => `<label>${lab}<textarea data-d="${l}" rows="3">${esc((descOf(r.about_key) || {})[l] || "")}</textarea></label>`).join("")}</div></div>
       <label class="full">搜尋別名（任何語言，逗號分隔，例如：鯽魚,吳郭魚,cá rô phi）<input data-f="keywords" value="${esc(r.keywords)}"></label>
       <div class="full"><div class="hint" style="margin-bottom:6px">產品相片</div>
         <div class="photo"><div class="pv" id="pv" style="${imgOf(r) ? `background-image:url('${esc(imgOf(r))}')` : ""}">${imgOf(r) ? "" : "沒有相片"}</div>
@@ -328,6 +347,13 @@ function openEditor(sku){
     if (isNew && current().some(x => x.sku.toUpperCase() === key)) return showErr(`產品編號 ${out.sku} 已存在，請直接搜尋並編輯它。`);
     if (newPhoto){ photos[key] = newPhoto; out.image = `img/products/${out.sku}.jpg`; }
     if (removePhoto){ delete photos[key]; out.image = ""; }
+    // shared description
+    const dv = Object.fromEntries([...ov.querySelectorAll("[data-d]")].map(el => [el.dataset.d, el.value.trim()]));
+    const dk = out.about_key || out.sku;
+    const before = descOf(dk) || {};
+    if (DLANG.some(([l]) => (before[l] || "") !== dv[l]) && (Object.values(dv).some(Boolean) || descOf(dk))){
+      out.about_key = dk; descChanges[dk] = { key: dk, ...dv };
+    }
     const orig = rows.find(x => x.sku.toUpperCase() === key);
     if (orig && !newPhoto && cols.every(c => (orig[c] || "") === (out[c] || ""))) delete changes[key]; else changes[key] = out;
     saveChanges(); close(); render(); toast(isNew ? "已新增（發佈後上線）" : "已儲存（發佈後上線）");
@@ -347,6 +373,28 @@ function shrink(file){
   });
 }
 
+/* ---------------- category descriptions ---------------- */
+function openCatEditor(id){
+  id = id || cats[0].id;
+  const c = catOf(id);
+  const ov = document.createElement("div"); ov.className = "overlay";
+  ov.innerHTML = `<div class="sheet"><button class="x" data-close>✕</button><h2>📝 類別描述</h2>
+    <p class="hint" style="margin:0 0 12px">顯示在網站每個類別頁的標題下面，介紹這類產品的特點。</p>
+    <label>類別<select id="cdSel">${cats.map(x => `<option value="${esc(x.id)}" ${x.id === id ? "selected" : ""}>${esc(x.name_zh_hant)} · ${esc(x.name_en)}${catChanges[x.id] ? "（已修改）" : ""}</option>`).join("")}</select></label>
+    <div class="grid" style="margin-top:12px">${DLANG.map(([l, lab]) => `<label>${lab}<textarea data-cd="${l}" rows="4">${esc(c["desc_" + l] || "")}</textarea></label>`).join("")}</div>
+    <div style="display:flex;gap:10px;margin-top:16px"><button class="btn" id="cdSave">儲存</button><button class="btn alt" data-close>關閉</button></div></div>`;
+  document.body.appendChild(ov);
+  const close = () => ov.remove();
+  ov.addEventListener("click", e => { if (e.target === ov || e.target.closest("[data-close]")) close(); });
+  ov.querySelector("#cdSel").onchange = e => { close(); openCatEditor(e.target.value); };
+  ov.querySelector("#cdSave").onclick = () => {
+    const out = { ...c }; ov.querySelectorAll("[data-cd]").forEach(el => out["desc_" + el.dataset.cd] = el.value.trim());
+    const orig = catById[id];
+    if (DLANG.every(([l]) => (orig["desc_" + l] || "") === out["desc_" + l])) delete catChanges[id]; else catChanges[id] = out;
+    saveChanges(); toast("已儲存（發佈後上線）"); close(); openCatEditor(id);
+  };
+}
+
 /* ---------------- publish (one commit) ---------------- */
 async function publish(){
   const btn = $("#publish"); btn.disabled = true; btn.textContent = "發佈中…";
@@ -364,19 +412,38 @@ async function publish(){
     const list = order.filter((k, i) => map.has(k) && order.indexOf(k) === i).map(k => map.get(k));
     const ref = await gh("/git/ref/heads/main");
     const baseCommit = await gh("/git/commits/" + ref.object.sha);
-    const tree = [{ path: PRODUCTS, mode: "100644", type: "blob", content: toCSV(head, list) }];
+    const tree = [];
+    if (Object.keys(changes).length || Object.keys(photos).length) tree.push({ path: PRODUCTS, mode: "100644", type: "blob", content: toCSV(head, list) });
+    if (Object.keys(descChanges).length){
+      const cur = await readFile("data/descriptions.csv").catch(() => "");
+      const D = cur ? parseCSV(cur) : { head: descHead, rows: [] };
+      const dm = new Map(D.rows.map(x => [x.key, x])); const dorder = D.rows.map(x => x.key);
+      for (const [k, v] of Object.entries(descChanges)){ if (!dm.has(k)) dorder.push(k); dm.set(k, v); }
+      const dl = dorder.filter((k, i) => dorder.indexOf(k) === i).map(k => dm.get(k));
+      tree.push({ path: "data/descriptions.csv", mode: "100644", type: "blob", content: toCSV(D.head.length ? D.head : descHead, dl) });
+      dl.forEach(x => descs[x.key] = x);
+    }
+    if (Object.keys(catChanges).length){
+      const C = parseCSV(await readFile("data/categories.csv"));
+      const cl = C.rows.map(x => catChanges[x.id] ? { ...x, ...Object.fromEntries(DLANG.map(([l]) => ["desc_" + l, catChanges[x.id]["desc_" + l]])) } : x);
+      const ch = [...C.head, ...DLANG.map(([l]) => "desc_" + l).filter(h => !C.head.includes(h))];
+      tree.push({ path: "data/categories.csv", mode: "100644", type: "blob", content: toCSV(ch, cl) });
+      cats = cl; catById = Object.fromEntries(cats.map(x => [x.id, x]));
+    }
+    if (settingsChanged){ tree.push({ path: "data/settings.json", mode: "100644", type: "blob", content: JSON.stringify(settingsChanged, null, 2) + "\n" }); settings = settingsChanged; }
     for (const [k, p] of Object.entries(photos)){
       const sku = (map.get(k) || {}).sku || k;
       const blob = await gh("/git/blobs", { method: "POST", body: JSON.stringify({ content: p.b64, encoding: "base64" }) });
       tree.push({ path: `img/products/${sku}.jpg`, mode: "100644", type: "blob", sha: blob.sha });
     }
     const newTree = await gh("/git/trees", { method: "POST", body: JSON.stringify({ base_tree: baseCommit.tree.sha, tree }) });
-    const n = Object.keys(changes).length, ph = Object.keys(photos).length;
+    const n = Object.keys(changes).length, ph = Object.keys(photos).length, nd = Object.keys(descChanges).length, nc = Object.keys(catChanges).length;
     const skus = Object.keys(changes).slice(0, 12).join(", ");
-    const commit = await gh("/git/commits", { method: "POST", body: JSON.stringify({ message: `Update products via admin page: ${n} product(s)${ph ? `, ${ph} photo(s)` : ""}\n\n${skus}${n > 12 ? " …" : ""}`, tree: newTree.sha, parents: [ref.object.sha] }) });
+    const what = [n && `${n} product(s)`, ph && `${ph} photo(s)`, nd && `${nd} description(s)`, nc && `${nc} category description(s)`, settingsChanged && "settings"].filter(Boolean).join(", ");
+    const commit = await gh("/git/commits", { method: "POST", body: JSON.stringify({ message: `Update catalog via admin page: ${what}\n\n${skus}${n > 12 ? " …" : ""}`, tree: newTree.sha, parents: [ref.object.sha] }) });
     await gh("/git/refs/heads/main", { method: "PATCH", body: JSON.stringify({ sha: commit.sha }) });
     const needAi = list.some(r => (r.active || "").toUpperCase() !== "N" && !NAMES.every(x => r[x]));
-    changes = {}; photos = {}; saveChanges();
+    changes = {}; photos = {}; descChanges = {}; catChanges = {}; settingsChanged = null; saveChanges();
     rows = list;
     render();
     toast("✓ 已發佈！網站約 1–2 分鐘後更新");
@@ -423,12 +490,14 @@ let qt; $("#q").addEventListener("input", () => { clearTimeout(qt); qt = setTime
 ["#fcat", "#fOff", "#fAi", "#fFeat", "#fPromo", "#fAud"].forEach(s => $(s).addEventListener("change", () => { shown = 80; render(); }));
 $("#more").onclick = () => { shown += 120; render(); };
 $("#addBtn").onclick = () => openEditor(null);
+$("#catDescBtn").onclick = () => openCatEditor($("#fcat").value);
+$("#showDesc").onchange = e => { const v = e.target.checked; settingsChanged = (settings.showDescriptions !== false) === v ? null : { ...settings, showDescriptions: v }; saveChanges(); toast(v ? "將會顯示描述（發佈後生效）" : "將會隱藏描述（發佈後生效）"); };
 $("#rows").addEventListener("click", e => { const tr = e.target.closest("tr.row"); if (tr) openEditor(tr.dataset.sku); });
 $("#publish").onclick = publish;
 $("#discard").onclick = () => {
   const b = $("#discard");
   if (!b.dataset.armed){ b.dataset.armed = "1"; b.textContent = "確定放棄？"; setTimeout(() => { delete b.dataset.armed; b.textContent = "放棄修改"; }, 3000); return; }
-  changes = {}; photos = {}; saveChanges(); render(); toast("已放棄所有未發佈的修改");
+  changes = {}; photos = {}; descChanges = {}; catChanges = {}; settingsChanged = null; saveChanges(); $("#showDesc").checked = settings.showDescriptions !== false; render(); toast("已放棄所有未發佈的修改");
 };
 window.addEventListener("beforeunload", e => { if (Object.keys(photos).length){ e.preventDefault(); e.returnValue = ""; } });
 

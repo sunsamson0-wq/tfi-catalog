@@ -6,9 +6,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 def build():
     html = open(f"{ROOT}/index.html", encoding="utf-8").read()
     embed = {}
-    for name in ("products", "categories", "groups"):
-        p = f"data/{name}.csv"
-        embed[p] = open(f"{ROOT}/{p}", encoding="utf-8-sig").read()
+    for p in ("data/products.csv", "data/categories.csv", "data/groups.csv", "data/descriptions.csv", "data/settings.json"):
+        if os.path.exists(f"{ROOT}/{p}"): embed[p] = open(f"{ROOT}/{p}", encoding="utf-8-sig").read()
     imgs = {}
     for p in ("img/tfi-logo.png",):   # order-form logo
         if os.path.exists(f"{ROOT}/{p}"):

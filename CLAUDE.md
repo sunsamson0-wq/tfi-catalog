@@ -11,7 +11,10 @@ products, build an order list and share an order-form PDF from their phone. No o
 - `index.html` — the whole customer site (vanilla JS, no build step). Company info for the order form is in `CONFIG` at the top.
 - `admin.html` — database editor; commits `data/products.csv` and photos straight to GitHub via the API (one commit per publish).
 - `data/products.csv` — **the database** (UTF-8 with BOM, CRLF). One row per SKU.
-- `data/categories.csv`, `data/groups.csv` — categories and departments, names in 4 languages + search keywords.
+- `data/descriptions.csv` — shared product descriptions (key, zh_hant, zh_hans, en, vi). Products point to one via `about_key`;
+  the same product in other sizes/packs/grades shares the key (`tools/about_keys.py`). Shown in the product detail view.
+- `data/settings.json` — `showDescriptions` switch (admin page checkbox) that shows/hides all product and category descriptions.
+- `data/categories.csv`, `data/groups.csv` — categories and departments, names in 4 languages + search keywords; categories also carry a selling-point description (`desc_*`).
 - `img/catalog/` — photos cut from the 2023–2024 PDF catalog; `img/products/<SKU>.jpg` — photos added later.
 - `vendor/jspdf.umd.min.js` — PDF generation (order form is drawn on a canvas so CJK/Vietnamese render).
 - `tools/update.py` — links `img/products/<SKU>.*` photos and fills missing names via the Claude API; also builds `dist/` (git-ignored single-file version).
