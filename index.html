@@ -23,23 +23,23 @@ a{color:inherit}
 .hidden{display:none!important}
 
 /* ---------- header ---------- */
-header{position:sticky;top:0;z-index:20;background:var(--green);color:#fff;padding:10px 14px calc(10px) 14px;padding-top:calc(10px + env(safe-area-inset-top))}
+header{font-size:16px;position:sticky;top:0;z-index:20;background:var(--green);color:#fff;padding:10px 14px calc(10px) 14px;padding-top:calc(10px + env(safe-area-inset-top))}
 .bar{display:flex;align-items:center;gap:10px;max-width:1100px;margin:0 auto}
 .brand{display:flex;align-items:center;gap:8px;background:none;border:0;color:#fff;padding:0;text-align:left}
 .brand .logobox{background:#fff;border-radius:10px;padding:5px 9px;display:flex;align-items:center;height:42px}
 .brand .logobox img{height:32px;width:auto;display:block}
 .brand .logobox .logo{width:auto;height:auto}
 .brand .logo{width:38px;height:38px;border-radius:10px;background:#fff;color:var(--green);display:grid;place-items:center;font-weight:800;font-size:15px;letter-spacing:-.5px}
-.brand b{display:block;font-size:1rem;line-height:1.1}
-.brand small{display:block;font-size:.85rem;opacity:.9;white-space:nowrap}
+.brand b{display:block;font-size:16px;line-height:1.1}
+.brand small{display:block;font-size:13.5px;opacity:.9;white-space:nowrap}
 @media(max-width:560px){.brand small{display:none}.brand .logobox{height:38px;padding:4px 7px}.brand .logobox img{height:28px}}
 @media(max-width:370px){header{padding-left:8px;padding-right:8px}.langbtn .gl{display:none}.bar{gap:6px}.brand .logobox{height:34px;padding:3px 6px}.brand .logobox img{height:23px}.langbtn{padding:6px 8px}.textsize{padding:4px 2px}.cartbtn{padding:6px 10px}}
 .spacer{flex:1}
-.langbtn{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:999px;padding:7px 12px;font-size:.85rem;white-space:nowrap}
+.langbtn{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:999px;padding:7px 12px;font-size:14px;white-space:nowrap}
 .cartbtn{position:relative;background:#fff;color:var(--green);border:0;border-radius:999px;padding:8px 14px;font-weight:700;display:flex;align-items:center;gap:6px;white-space:nowrap}
-.cartbtn .n{background:var(--tag);color:#000;border-radius:999px;min-width:24px;height:24px;display:grid;place-items:center;font-size:.8rem;padding:0 6px}
+.cartbtn .n{background:var(--tag);color:#000;border-radius:999px;min-width:24px;height:24px;display:grid;place-items:center;font-size:13px;padding:0 6px}
 .search{max-width:1100px;margin:10px auto 0;position:relative}
-.search input{width:100%;border:0;border-radius:12px;padding:13px 44px 13px 44px;font-size:1rem;background:#fff;color:var(--ink);outline:none}
+.search input{width:100%;border:0;border-radius:12px;padding:13px 40px 13px 42px;font-size:16px;text-overflow:ellipsis;background:#fff;color:var(--ink);outline:none}
 .search .ico{position:absolute;left:14px;top:50%;transform:translateY(-50%);opacity:.55;pointer-events:none}
 .search .clr{position:absolute;right:6px;top:50%;transform:translateY(-50%);background:none;border:0;font-size:1.3rem;padding:6px 10px;opacity:.5}
 
@@ -67,6 +67,8 @@ h2{font-size:1.15rem;margin:22px 0 10px}
 .chips::-webkit-scrollbar{display:none}
 .chips:not(.wrap){padding-right:40px;-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 40px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 40px),transparent)}
 .chips.wrap{flex-wrap:wrap;overflow:visible}
+.chips.wrap .chip{white-space:normal;max-width:100%;text-align:left}
+@media(min-width:700px){.chips .chip{white-space:normal;max-width:100%}}
 @media(min-width:700px){.chips{flex-wrap:wrap;overflow:visible}.chips:not(.wrap){padding-right:0;-webkit-mask-image:none;mask-image:none}}
 .chip{flex:none;border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 14px;font-size:.88rem;white-space:nowrap}
 .fsec{border-top:1px solid var(--line);padding-top:16px}
@@ -82,7 +84,7 @@ h2{font-size:1.15rem;margin:22px 0 10px}
 .en{font-size:.82rem;color:var(--ink-2);line-height:1.3}
 .tagrow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:2px}
 .sku{background:var(--tag);color:#000;font-weight:800;border-radius:6px;padding:2px 8px;font-size:.9rem;letter-spacing:.3px;font-variant-numeric:tabular-nums}
-.code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.75rem;color:var(--ink-2);background:#f1f3f2;border-radius:6px;padding:2px 6px;word-break:break-all}
+.code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.75rem;color:var(--ink-2);background:#f1f3f2;border-radius:6px;padding:2px 6px;overflow-wrap:anywhere}
 .meta{font-size:.82rem;color:var(--ink-2);display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:2px}
 .meta b{color:var(--ink);font-weight:600}
 .feat{background:var(--green);color:#fff;font-weight:800;border-radius:6px;padding:2px 8px;font-size:.8rem;white-space:nowrap}
@@ -91,18 +93,21 @@ h2{font-size:1.15rem;margin:22px 0 10px}
 .aud{background:#fff;border:2px solid var(--line);border-radius:18px;padding:14px 16px;margin:4px 0 14px}
 .aud b{display:block;font-size:1.1rem;margin-bottom:10px}
 .audbtns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.audbtns button{border:2px solid var(--line);background:#fff;border-radius:14px;padding:12px 6px;font-weight:700;font-size:.98rem;display:grid;gap:4px;justify-items:center;line-height:1.2}
-.audbtns button span{font-size:1.7rem}
+.audbtns button{min-width:0;border:2px solid var(--line);background:#fff;border-radius:14px;padding:10px 4px;font-weight:700;font-size:clamp(13px,3.7vw,16px);display:grid;gap:4px;justify-items:center;align-content:center;line-height:1.2;text-align:center;overflow-wrap:normal;word-break:keep-all}
+@media(max-width:380px){.audbtns{grid-template-columns:1fr}.audbtns button{grid-auto-flow:column;justify-content:start;align-items:center;gap:12px;padding:10px 14px;font-size:16px;text-align:left}.audbtns button span{font-size:1.4rem}}
+.audbtns button span{font-size:1.6rem;line-height:1}
 .audbtns button.on{border-color:var(--green);background:var(--green);color:#fff}
-.audbar{display:flex;align-items:center;gap:8px;font-size:.9rem;background:var(--green-soft);color:var(--green);border-radius:10px;padding:8px 12px;margin:0 0 10px}
-.audbar button{margin-left:auto;background:#fff;border:1px solid var(--green);color:var(--green);border-radius:999px;padding:5px 12px;font-weight:700;font-size:.85rem}
+.audbar{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;font-size:.9rem;background:var(--green-soft);color:var(--green);border-radius:10px;padding:8px 12px;margin:0 0 10px}
+.audbar .lbl{white-space:nowrap}
+@media(max-width:430px){.audbar .lbl{display:none}}
+.audbar button{margin-left:auto;white-space:nowrap;background:#fff;border:1px solid var(--green);color:var(--green);border-radius:999px;padding:5px 12px;font-weight:700;font-size:.85rem}
 .entries{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:14px;margin:6px 0 8px}
-.entry{border-radius:18px;padding:22px 20px;text-align:left;display:grid;grid-template-columns:auto 1fr auto;gap:6px 16px;align-items:center;border:2px solid var(--line);background:#fff}
-.entry .ic{font-size:2.6rem;line-height:1;grid-row:span 2}
+.entry{min-width:0;border-radius:18px;padding:18px 16px;text-align:left;display:grid;grid-template-columns:auto 1fr auto;gap:6px 16px;align-items:center;border:2px solid var(--line);background:#fff}
+.entry .ic{font-size:2.3rem;line-height:1;grid-row:span 2}
 .entry b{font-size:1.3rem;line-height:1.2}
 .entry .sub{font-size:.95rem;color:var(--ink-2);grid-column:2}
 .entry .go{grid-row:1/span 2;grid-column:3;font-size:1.6rem;opacity:.6}
-.entry .n{display:inline-block;margin-left:6px;font-size:.85rem;font-weight:700;border-radius:999px;padding:2px 10px;background:var(--bg);color:var(--ink-2);vertical-align:middle}
+.entry .n{display:inline-block;margin-left:4px;white-space:nowrap;font-size:.8rem;font-weight:700;border-radius:999px;padding:2px 10px;background:var(--bg);color:var(--ink-2);vertical-align:middle}
 .entry.f{background:var(--green);border-color:var(--green);color:#fff}
 .entry.f .sub{color:#d6ecdf}.entry.f .n{background:rgba(255,255,255,.18);color:#fff}
 .entry.a .sub{color:var(--warn)}
@@ -164,7 +169,7 @@ h2{font-size:1.15rem;margin:22px 0 10px}
 .toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#1b1f1d;color:#fff;padding:10px 16px;border-radius:999px;z-index:60;font-size:.9rem;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw;text-align:center}
 .toast.show{opacity:1}
 .note{font-size:.85rem;background:var(--green-soft);border-radius:10px;padding:10px 12px;color:var(--green)}
-.textsize{background:none;border:0;color:#fff;font-weight:700;padding:6px;font-size:.9rem;opacity:.9}
+.textsize{background:none;border:0;color:#fff;font-weight:700;padding:6px;font-size:15px;opacity:.9}
 </style>
 </head>
 <body>
@@ -217,7 +222,7 @@ const LANGS = [
   { id: "vi", label: "Tiếng Việt", short: "VI" }
 ];
 const T = {
-  en: {audQ:"What type of business are you?",audRetail:"Supermarket / retail",audRest:"Restaurant",audAll:"Show everything",audNow:"Showing",audChange:"Change",audRetailShort:"Supermarket products",audRestShort:"Restaurant products",audAllShort:"All products",promoTitle:"Special offers",promoTag:"Special",quoteTitle:"Get a quote first — then order",quoteBody:"Choose the products you want and send the list to us. We'll call or text you with the latest prices, and your order is only placed after you confirm.",customer:"Store name",shipTo:"Address",special:"Notes (optional)",hint:"After we receive your order list, we will call you to confirm and give you the latest prices.",contact:"Contact person",phone:"Phone",fillAll:"Please fill in store name, address, contact person and phone.",badPhone:"Please enter a valid phone number.",sendOrder:"Send order by text message",smsTitle:"Almost done",smsOpened:"Your text-message app has opened with the order filled in. Please tap Send there.",notOpened:"If the message app didn't open, copy the order and text it to",desktop:"Computers can't send text messages. Copy the order and text it from your phone to",copy:"Copy order",copied:"Copied",clearDone:"Order sent — clear the list",openSms:"Open message app",pdfCopy:"PDF",sub:"Product Catalog",search:"Search name, item no. or brand…",browse:"Shop by department",all:"All",items:"items",
+  en: {audQ:"What type of business are you?",audRetail:"Supermarket",audRest:"Restaurant",audAll:"Show all",audNow:"Showing",audChange:"Change",audRetailShort:"Supermarket products",audRestShort:"Restaurant products",audAllShort:"All products",promoTitle:"Special offers",promoTag:"Special",quoteTitle:"Get a quote first — then order",quoteBody:"Choose the products you want and send the list to us. We'll call or text you with the latest prices, and your order is only placed after you confirm.",customer:"Store name",shipTo:"Address",special:"Notes (optional)",hint:"After we receive your order list, we will call you to confirm and give you the latest prices.",contact:"Contact person",phone:"Phone",fillAll:"Please fill in store name, address, contact person and phone.",badPhone:"Please enter a valid phone number.",sendOrder:"Send order by text message",smsTitle:"Almost done",smsOpened:"Your text-message app has opened with the order filled in. Please tap Send there.",notOpened:"If the message app didn't open, copy the order and text it to",desktop:"Computers can't send text messages. Copy the order and text it from your phone to",copy:"Copy order",copied:"Copied",clearDone:"Order sent — clear the list",openSms:"Open message app",pdfCopy:"PDF",sub:"Product Catalog",search:"Search products or item no.",browse:"Shop by department",all:"All",items:"items",
     add:"Add",added:"Added to order list",cart:"Order list",cartEmpty:"Your order list is empty. Browse the catalog and tap “Add”.",
     remove:"Remove",brand:"Brand",pack:"Pack",size:"Size / count",code:"Catalog code",sku:"Item no.",unit:"Sold by",
     results:"results for",noResults:"No products found. Try another word, an item number, or a brand.",
@@ -226,7 +231,7 @@ const T = {
     noShare:"Sharing isn’t supported here — the PDF was downloaded instead.",language:"Language",
     tip:"Tip: tell us the yellow item number when ordering.",newItem:"NEW",featured:"Featured",featNote:"Well stocked in Calgary",featOnly:"Featured only",featTitle:"Calgary Featured",featSub:"Well stocked",allProducts:"All products",allNote:"May need transfer / not always in stock",maybe:"May need transfer",start:"Start here",
     alsoIn:"Also in",qty:"Qty",textSize:"Text size",back:"Back"},
-  zh_hant: {audQ:"您是哪類客戶？",audRetail:"超市／零售",audRest:"餐廳",audAll:"全部都看",audNow:"目前顯示",audChange:"切換",audRetailShort:"超市適用產品",audRestShort:"餐廳適用產品",audAllShort:"全部產品",promoTitle:"特價推薦",promoTag:"特價",quoteTitle:"先詢價，後下單",quoteBody:"選好想要的貨品並發送給我們，我們會以電話或訊息為您提供最新報價，經您確認後才會正式下單。",customer:"店名",shipTo:"地址",special:"備註（選填）",hint:"我們收到訂貨單後，會致電與您確認，並提供最新報價。",contact:"聯絡人",phone:"電話",fillAll:"請填寫店名、地址、聯絡人和電話。",badPhone:"請輸入正確的電話號碼。",sendOrder:"以短信發送訂單",smsTitle:"還差一步",smsOpened:"已打開短信，訂單內容已經填好，請在短信中按「發送」。",notOpened:"如果短信沒有打開，請複製訂單內容，發短信到",desktop:"電腦無法發短信。請複製訂單內容，再用手機發短信到",copy:"複製訂單",copied:"已複製",clearDone:"已發送，清空訂貨單",openSms:"打開短信",pdfCopy:"PDF",sub:"產品目錄",search:"搜尋品名、產品編號或品牌…",browse:"按部門瀏覽",all:"全部",items:"項",
+  zh_hant: {audQ:"您是哪類客戶？",audRetail:"超市／零售",audRest:"餐廳",audAll:"全部都看",audNow:"目前顯示",audChange:"切換",audRetailShort:"超市適用產品",audRestShort:"餐廳適用產品",audAllShort:"全部產品",promoTitle:"特價推薦",promoTag:"特價",quoteTitle:"先詢價，後下單",quoteBody:"選好想要的貨品並發送給我們，我們會以電話或訊息為您提供最新報價，經您確認後才會正式下單。",customer:"店名",shipTo:"地址",special:"備註（選填）",hint:"我們收到訂貨單後，會致電與您確認，並提供最新報價。",contact:"聯絡人",phone:"電話",fillAll:"請填寫店名、地址、聯絡人和電話。",badPhone:"請輸入正確的電話號碼。",sendOrder:"以短信發送訂單",smsTitle:"還差一步",smsOpened:"已打開短信，訂單內容已經填好，請在短信中按「發送」。",notOpened:"如果短信沒有打開，請複製訂單內容，發短信到",desktop:"電腦無法發短信。請複製訂單內容，再用手機發短信到",copy:"複製訂單",copied:"已複製",clearDone:"已發送，清空訂貨單",openSms:"打開短信",pdfCopy:"PDF",sub:"產品目錄",search:"搜尋品名或產品編號",browse:"按部門瀏覽",all:"全部",items:"項",
     add:"加入",added:"已加入訂貨單",cart:"訂貨單",cartEmpty:"訂貨單是空的。請瀏覽目錄並按「加入」。",
     remove:"移除",brand:"品牌",pack:"包裝",size:"規格／數量",code:"目錄代碼",sku:"產品編號",unit:"計價單位",
     results:"個結果：",noResults:"找不到產品。請試其他名稱、產品編號或品牌。",
@@ -235,7 +240,7 @@ const T = {
     noShare:"此裝置不支援分享，已改為下載 PDF。",language:"語言",
     tip:"提示：下單時請提供黃色的產品編號。",newItem:"新品",featured:"精選",featNote:"Calgary 現貨充足",featOnly:"只看精選",featTitle:"Calgary 精選",featSub:"貨源充足",allProducts:"所有產品",allNote:"可能需要調貨／未必有貨",maybe:"可能需調貨",start:"請選擇",
     alsoIn:"亦見於",qty:"數量",textSize:"字體大小",back:"返回"},
-  zh_hans: {audQ:"您是哪类客户？",audRetail:"超市／零售",audRest:"餐厅",audAll:"全部都看",audNow:"目前显示",audChange:"切换",audRetailShort:"超市适用产品",audRestShort:"餐厅适用产品",audAllShort:"全部产品",promoTitle:"特价推荐",promoTag:"特价",quoteTitle:"先询价，后下单",quoteBody:"选好想要的货品并发送给我们，我们会通过电话或信息为您提供最新报价，经您确认后才会正式下单。",customer:"店名",shipTo:"地址",special:"备注（选填）",hint:"我们收到订货单后，会致电与您确认，并提供最新报价。",contact:"联系人",phone:"电话",fillAll:"请填写店名、地址、联系人和电话。",badPhone:"请输入正确的电话号码。",sendOrder:"以短信发送订单",smsTitle:"还差一步",smsOpened:"已打开短信，订单内容已经填好，请在短信中按「发送」。",notOpened:"如果短信没有打开，请复制订单内容，发短信到",desktop:"电脑无法发短信。请复制订单内容，再用手机发短信到",copy:"复制订单",copied:"已复制",clearDone:"已发送，清空订货单",openSms:"打开短信",pdfCopy:"PDF",sub:"产品目录",search:"搜索品名、产品编号或品牌…",browse:"按部门浏览",all:"全部",items:"项",
+  zh_hans: {audQ:"您是哪类客户？",audRetail:"超市／零售",audRest:"餐厅",audAll:"全部都看",audNow:"目前显示",audChange:"切换",audRetailShort:"超市适用产品",audRestShort:"餐厅适用产品",audAllShort:"全部产品",promoTitle:"特价推荐",promoTag:"特价",quoteTitle:"先询价，后下单",quoteBody:"选好想要的货品并发送给我们，我们会通过电话或信息为您提供最新报价，经您确认后才会正式下单。",customer:"店名",shipTo:"地址",special:"备注（选填）",hint:"我们收到订货单后，会致电与您确认，并提供最新报价。",contact:"联系人",phone:"电话",fillAll:"请填写店名、地址、联系人和电话。",badPhone:"请输入正确的电话号码。",sendOrder:"以短信发送订单",smsTitle:"还差一步",smsOpened:"已打开短信，订单内容已经填好，请在短信中按「发送」。",notOpened:"如果短信没有打开，请复制订单内容，发短信到",desktop:"电脑无法发短信。请复制订单内容，再用手机发短信到",copy:"复制订单",copied:"已复制",clearDone:"已发送，清空订货单",openSms:"打开短信",pdfCopy:"PDF",sub:"产品目录",search:"搜索品名或产品编号",browse:"按部门浏览",all:"全部",items:"项",
     add:"加入",added:"已加入订货单",cart:"订货单",cartEmpty:"订货单是空的。请浏览目录并点「加入」。",
     remove:"移除",brand:"品牌",pack:"包装",size:"规格／数量",code:"目录代码",sku:"产品编号",unit:"计价单位",
     results:"个结果：",noResults:"找不到产品。请试其他名称、产品编号或品牌。",
@@ -244,7 +249,7 @@ const T = {
     noShare:"此设备不支持分享，已改为下载 PDF。",language:"语言",
     tip:"提示：下单时请提供黄色的产品编号。",newItem:"新品",featured:"精选",featNote:"Calgary 现货充足",featOnly:"只看精选",featTitle:"Calgary 精选",featSub:"货源充足",allProducts:"所有产品",allNote:"可能需要调货／未必有货",maybe:"可能需调货",start:"请选择",
     alsoIn:"也见于",qty:"数量",textSize:"字体大小",back:"返回"},
-  vi: {audQ:"Bạn là loại khách hàng nào?",audRetail:"Siêu thị / bán lẻ",audRest:"Nhà hàng",audAll:"Xem tất cả",audNow:"Đang hiển thị",audChange:"Đổi",audRetailShort:"Sản phẩm cho siêu thị",audRestShort:"Sản phẩm cho nhà hàng",audAllShort:"Tất cả sản phẩm",promoTitle:"Khuyến mãi đặc biệt",promoTag:"Khuyến mãi",quoteTitle:"Hỏi giá trước, đặt hàng sau",quoteBody:"Chọn sản phẩm bạn muốn và gửi cho chúng tôi. Chúng tôi sẽ gọi điện hoặc nhắn tin báo giá mới nhất. Đơn hàng chỉ được đặt chính thức sau khi bạn xác nhận.",customer:"Tên cửa hàng",shipTo:"Địa chỉ",special:"Ghi chú (không bắt buộc)",hint:"Sau khi nhận được phiếu đặt hàng, chúng tôi sẽ gọi điện xác nhận và báo giá mới nhất.",contact:"Người liên hệ",phone:"Số điện thoại",fillAll:"Vui lòng điền tên cửa hàng, địa chỉ, người liên hệ và số điện thoại.",badPhone:"Vui lòng nhập số điện thoại hợp lệ.",sendOrder:"Gửi đơn hàng qua tin nhắn",smsTitle:"Sắp xong",smsOpened:"Ứng dụng tin nhắn đã mở với đơn hàng điền sẵn. Vui lòng bấm Gửi.",notOpened:"Nếu ứng dụng tin nhắn không mở, hãy sao chép đơn hàng và nhắn tới",desktop:"Máy tính không gửi được tin nhắn. Hãy sao chép đơn hàng và nhắn từ điện thoại tới",copy:"Sao chép đơn hàng",copied:"Đã sao chép",clearDone:"Đã gửi — xóa danh sách",openSms:"Mở tin nhắn",pdfCopy:"PDF",sub:"Danh mục sản phẩm",search:"Tìm tên, mã hàng hoặc thương hiệu…",browse:"Xem theo ngành hàng",all:"Tất cả",items:"mặt hàng",
+  vi: {audQ:"Bạn là loại khách hàng nào?",audRetail:"Siêu thị",audRest:"Nhà hàng",audAll:"Xem tất cả",audNow:"Đang hiển thị",audChange:"Đổi",audRetailShort:"Sản phẩm cho siêu thị",audRestShort:"Sản phẩm cho nhà hàng",audAllShort:"Tất cả sản phẩm",promoTitle:"Khuyến mãi đặc biệt",promoTag:"Khuyến mãi",quoteTitle:"Hỏi giá trước, đặt hàng sau",quoteBody:"Chọn sản phẩm bạn muốn và gửi cho chúng tôi. Chúng tôi sẽ gọi điện hoặc nhắn tin báo giá mới nhất. Đơn hàng chỉ được đặt chính thức sau khi bạn xác nhận.",customer:"Tên cửa hàng",shipTo:"Địa chỉ",special:"Ghi chú (không bắt buộc)",hint:"Sau khi nhận được phiếu đặt hàng, chúng tôi sẽ gọi điện xác nhận và báo giá mới nhất.",contact:"Người liên hệ",phone:"Số điện thoại",fillAll:"Vui lòng điền tên cửa hàng, địa chỉ, người liên hệ và số điện thoại.",badPhone:"Vui lòng nhập số điện thoại hợp lệ.",sendOrder:"Gửi đơn hàng qua tin nhắn",smsTitle:"Sắp xong",smsOpened:"Ứng dụng tin nhắn đã mở với đơn hàng điền sẵn. Vui lòng bấm Gửi.",notOpened:"Nếu ứng dụng tin nhắn không mở, hãy sao chép đơn hàng và nhắn tới",desktop:"Máy tính không gửi được tin nhắn. Hãy sao chép đơn hàng và nhắn từ điện thoại tới",copy:"Sao chép đơn hàng",copied:"Đã sao chép",clearDone:"Đã gửi — xóa danh sách",openSms:"Mở tin nhắn",pdfCopy:"PDF",sub:"Danh mục sản phẩm",search:"Tìm sản phẩm hoặc mã hàng",browse:"Xem theo ngành hàng",all:"Tất cả",items:"mặt hàng",
     add:"Thêm",added:"Đã thêm vào phiếu đặt hàng",cart:"Phiếu đặt hàng",cartEmpty:"Phiếu đặt hàng đang trống. Hãy xem danh mục và bấm “Thêm”.",
     remove:"Xóa",brand:"Thương hiệu",pack:"Quy cách",size:"Cỡ / số con",code:"Mã danh mục",sku:"Mã hàng",unit:"Đơn vị bán",
     results:"kết quả cho",noResults:"Không tìm thấy sản phẩm. Hãy thử từ khác, mã hàng hoặc thương hiệu.",
@@ -404,8 +409,8 @@ function viewHome(){
   return `<div class="aud"><b>${t("audQ")}</b><div class="audbtns">${ab("retail", "🏪", t("audRetail"))}${ab("restaurant", "🍽️", t("audRest"))}${ab("", "👀", t("audAll"))}</div></div>
     <h2 style="margin-top:4px">${t("start")}</h2>
     <div class="entries">
-      ${nf ? `<button class="entry f" onclick="go('#featured')"><span class="ic">⭐</span><b>${t("featTitle")}<span class="n">${nf}</span></b><span class="sub">✓ ${t("featSub")}</span><span class="go">›</span></button>` : ""}
-      <button class="entry a" onclick="go('#all')"><span class="ic">📦</span><b>${t("allProducts")}<span class="n">${na}</span></b><span class="sub">${t("allNote")}</span><span class="go">›</span></button>
+      ${nf ? `<button class="entry f" onclick="go('#featured')"><span class="ic">⭐</span><b>${t("featTitle")}</b><span class="sub">✓ ${t("featSub")} <span class="n">${nf} ${t("items")}</span></span><span class="go">›</span></button>` : ""}
+      <button class="entry a" onclick="go('#all')"><span class="ic">📦</span><b>${t("allProducts")} <span class="n">${na} ${t("items")}</span></b><span class="sub">${t("allNote")}</span><span class="go">›</span></button>
     </div>
     ${promos.length ? `<h2>🔥 ${t("promoTitle")}</h2>${renderList(promos)}` : ""}
     <p class="note" style="margin-top:24px">💡 ${t("tip")}</p>`;
@@ -536,7 +541,7 @@ function route(){
   $("#qclr").classList.toggle("hidden", !$("#q").value);
   const showBar = h !== "#home" && h !== "#cart" && location.hash !== "" ;
   const audLabel = aud === "retail" ? "🏪 " + t("audRetailShort") : aud === "restaurant" ? "🍽️ " + t("audRestShort") : "👀 " + t("audAllShort");
-  main.innerHTML = (showBar ? `<div class="audbar">${t("audNow")}：<b>${audLabel}</b><button data-audpick="1">${t("audChange")}</button></div>` : "") + html;
+  main.innerHTML = (showBar ? `<div class="audbar"><span class="lbl">${t("audNow")}：</span><b>${audLabel}</b><button data-audpick="1">${t("audChange")}</button></div>` : "") + html;
 }
 
 /* =====================================================================
