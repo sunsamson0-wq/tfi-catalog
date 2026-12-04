@@ -157,6 +157,7 @@ ol li{margin:4px 0}
       <label class="chk"><input type="checkbox" id="fFeat">只看精選</label>
       <label class="chk"><input type="checkbox" id="fPromo">只看特價</label>
       <select id="fAud" style="flex:0 1 170px;width:auto"><option value="">客戶類別：全部</option><option value="retail">只限超市</option><option value="restaurant">只限餐廳</option><option value="both">兩者都適用</option></select>
+      <select id="fCuis" style="flex:0 1 190px;width:auto"><option value="">餐廳類型：全部</option></select>
       <button class="btn" id="addBtn">＋ 新增產品</button>
     </div>
     <div class="tools" style="margin-top:-4px">
@@ -184,7 +185,7 @@ ol li{margin:4px 0}
 <script>
 {
 /* ---------------- constants ---------------- */
-const COLS = ["sku","category","also_in","brand","description","pack","size","sell_unit","name_en","name_zh_hant","name_zh_hans","name_vi","keywords","about_key","image","active","is_new","featured","promo","audience","catalog_page"];
+const COLS = ["sku","category","also_in","brand","description","pack","size","sell_unit","name_en","name_zh_hant","name_zh_hans","name_vi","keywords","about_key","image","active","is_new","featured","promo","audience","cuisines","catalog_page"];
 const NAMES = ["name_en","name_zh_hant","name_zh_hans","name_vi"];
 const PRODUCTS = "data/products.csv";
 const LS = { get:(k,d)=>{try{const v=localStorage.getItem("tfiadm."+k);return v==null?d:JSON.parse(v)}catch(e){return d}}, set:(k,v)=>{try{localStorage.setItem("tfiadm."+k,JSON.stringify(v))}catch(e){}}, del:k=>{try{localStorage.removeItem("tfiadm."+k)}catch(e){}} };
@@ -193,7 +194,7 @@ const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt
 const fold = s => (s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/g, "d");
 
 let repo = LS.get("repo", "sunsamson0-wq/tfi-catalog"), token = LS.get("token", "");
-let rows = [], cats = [], catById = {}, cols = COLS.slice();
+let rows = [], cats = [], catById = {}, cols = COLS.slice(), cuisines = [];
 let changes = {};    // SKU(upper) -> row object | null (deleted)
 let photos = {};     // SKU(upper) -> {b64, dataUrl}
 let descs = {}, descHead = ["key","zh_hant","zh_hans","en","vi"];   // shared product descriptions by about_key
@@ -246,7 +247,9 @@ async function readFile(path){
 async function loadAll(){
   $("#stats").textContent = "載入中…";
   const opt = f => readFile(f).catch(e => { if (e.status === 404) return ""; throw e; });
-  const [p, c, d, st] = await Promise.all([readFile(PRODUCTS), readFile("data/categories.csv"), opt("data/descriptions.csv"), opt("data/settings.json")]);
+  const [p, c, d, st, cu] = await Promise.all([readFile(PRODUCTS), readFile("data/categories.csv"), opt("data/descriptions.csv"), opt("data/settings.json"), opt("data/cuisines.csv")]);
+  cuisines = cu ? parseCSV(cu).rows.filter(x => x.id).sort((a, b) => +a.order - +b.order) : [];
+  $("#fCuis").innerHTML = `<option value="">餐廳類型：全部</option>` + cuisines.map(x => `<option value="${esc(x.id)}">${x.icon} ${esc(x.name_zh_hant)}</option>`).join("") + `<option value="-">（未設定餐廳類型）</option>`;
   descs = {}; if (d){ const D = parseCSV(d); descHead = D.head; D.rows.forEach(x => { if (x.key) descs[x.key] = x; }); }
   try { settings = st ? JSON.parse(st) : {}; } catch (e) { settings = {}; }
   const P = parseCSV(p); rows = P.rows; cols = [...P.head, ...COLS.filter(c => !P.head.includes(c))];
@@ -269,7 +272,7 @@ const catOf = id => catChanges[id] || catById[id] || null;
 
 /* ---------------- list ---------------- */
 function filtered(){
-  const q = fold($("#q").value.trim()), toks = q.split(/\s+/).filter(Boolean), cat = $("#fcat").value, off = $("#fOff").checked, ai = $("#fAi").checked, feat = $("#fFeat").checked, promo = $("#fPromo").checked, fa = $("#fAud").value;
+  const q = fold($("#q").value.trim()), toks = q.split(/\s+/).filter(Boolean), cat = $("#fcat").value, off = $("#fOff").checked, ai = $("#fAi").checked, feat = $("#fFeat").checked, promo = $("#fPromo").checked, fa = $("#fAud").value, fc = $("#fCuis").value;
   return current().filter(r => {
     if (!off && (r.active || "").toUpperCase() === "N") return false;
     if (cat && r.category !== cat && !(r.also_in || "").split(";").includes(cat)) return false;
@@ -277,6 +280,7 @@ function filtered(){
     if (feat && r.featured !== "Y") return false;
     if (promo && r.promo !== "Y") return false;
     if (fa && (r.audience || "both") !== fa) return false;
+    if (fc && !(fc === "-" ? !(r.cuisines || "") : (r.cuisines || "").split(";").includes(fc))) return false;
     if (toks.length){ const hay = fold([r.sku, r.brand, r.description, r.pack, r.size, r.keywords, ...NAMES.map(n => r[n])].join(" ")); if (!toks.every(t => hay.includes(t))) return false; }
     return true;
   });
@@ -335,6 +339,8 @@ function openEditor(sku){
       <label>客戶類別<select data-f="audience"><option value="both" ${!r.audience || r.audience === "both" ? "selected" : ""}>🏪🍽️ 超市和餐廳都適用</option><option value="retail" ${r.audience === "retail" ? "selected" : ""}>🏪 只限超市／零售</option><option value="restaurant" ${r.audience === "restaurant" ? "selected" : ""}>🍽️ 只限餐廳</option></select></label>
       <label>特價推薦（首頁顯示）<select data-f="promo"><option value="">否</option><option value="Y" ${r.promo === "Y" ? "selected" : ""}>是（首頁「🔥 特價推薦」）</option></select></label>
       <label>新品標籤<select data-f="is_new"><option value="">否</option><option value="Y" ${r.is_new === "Y" ? "selected" : ""}>是（首頁顯示「新品」）</option></select></label>
+      ${cuisines.length ? `<div class="full"><div class="hint" style="margin-bottom:4px">👨‍🍳 推薦給哪類餐廳（可多選，顯示在網站「餐廳食材推薦」）</div>
+        <div class="cats">${cuisines.map(c => `<label><input type="checkbox" data-cuis="${esc(c.id)}" ${(r.cuisines || "").split(";").includes(c.id) ? "checked" : ""}>${c.icon} ${esc(c.name_zh_hant)}</label>`).join("")}</div></div>` : ""}
       <div class="full"><div class="hint" style="margin-bottom:4px">同時出現在其他類別（可多選）</div>
         <div class="cats">${cats.map(c => `<label><input type="checkbox" data-also="${esc(c.id)}" ${also.includes(c.id) ? "checked" : ""}>${esc(c.name_zh_hant)}</label>`).join("")}</div></div>
       <div class="full note">四種語言品名可以留空：發佈後 AI 會在 1–2 分鐘內自動翻譯。想自己指定也可以直接填寫；要 AI 重譯某一項，把它清空即可。</div>
@@ -377,6 +383,7 @@ function openEditor(sku){
   ov.querySelector("#save").onclick = () => {
     const out = { ...r };
     ov.querySelectorAll("[data-f]").forEach(el => out[el.dataset.f] = el.value.trim());
+    if (cuisines.length) out.cuisines = [...ov.querySelectorAll("[data-cuis]:checked")].map(x => x.dataset.cuis).join(";");
     out.also_in = [...ov.querySelectorAll("[data-also]:checked")].map(x => x.dataset.also).filter(id => id !== out.category).join(";");
     if (isNew) out.sku = out.sku.toUpperCase().replace(/\s+/g, "");
     if (!out.sku) return showErr("請填寫產品編號 SKU。");
@@ -722,7 +729,7 @@ $("#token").addEventListener("keydown", e => { if (e.key === "Enter") signIn(); 
 $("#logout").onclick = () => { LS.del("token"); LS.del("orderKey"); location.reload(); };
 $("#reload").onclick = () => { if (Object.keys(changes).length || Object.keys(photos).length) toast("未發佈的修改會保留"); loadAll().catch(e => toast(e.message)); };
 let qt; $("#q").addEventListener("input", () => { clearTimeout(qt); qt = setTimeout(() => { shown = 80; render(); }, 200); });
-["#fcat", "#fOff", "#fAi", "#fFeat", "#fPromo", "#fAud"].forEach(s => $(s).addEventListener("change", () => { shown = 80; render(); }));
+["#fcat", "#fOff", "#fAi", "#fFeat", "#fPromo", "#fAud", "#fCuis"].forEach(s => $(s).addEventListener("change", () => { shown = 80; render(); }));
 $("#more").onclick = () => { shown += 120; render(); };
 $("#addBtn").onclick = () => openEditor(null);
 document.querySelectorAll(".tab").forEach(b => b.onclick = () => showTab(b.dataset.tab));

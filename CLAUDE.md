@@ -16,6 +16,9 @@ Orders are numbered and logged to a Google Sheet through a Google Apps Script we
   the same product in other sizes/packs/grades shares the key (`tools/about_keys.py`). Shown in the product detail view.
 - `data/settings.json` — `showDescriptions` switch (shows/hides all descriptions) plus order settings `orderApi`, `whatsapp`, `wechatId`.
 - `tools/google-apps-script/Code.gs` — order backend pasted into the Google Sheet's Apps Script (actions create / ping / list / get / update).
+- `data/cuisines.csv` — restaurant types for 「👨‍🍳 餐廳食材推薦」 (id, order, icon, names and a one-line description in 4 languages).
+  `tools/tag_cuisines.py` holds the rules (category + name regex) that suggested each product's `cuisines`; `tools/update.py`
+  applies them to new rows. The owner adjusts them per product with checkboxes in admin.html.
 - `data/categories.csv`, `data/groups.csv` — categories and departments, names in 4 languages + search keywords; categories also carry a selling-point description (`desc_*`).
 - `img/catalog/` — photos cut from the 2023–2024 PDF catalog; `img/products/<SKU>.jpg` — photos added later.
 - `vendor/jspdf.umd.min.js` — PDF generation (order form is drawn on a canvas so CJK/Vietnamese render).
@@ -28,7 +31,8 @@ Orders are numbered and logged to a Google Sheet through a Google Apps Script we
 ## products.csv columns
 `sku, category, also_in (;-separated category ids), brand, description (original catalog code, printed on the order form),
 pack, size, sell_unit (KG/LB/PC/CS), name_en, name_zh_hant, name_zh_hans, name_vi, keywords (alt names, any language),
-image, active (N = hidden), is_new (Y), featured (Y), promo (Y = home-page 特價推薦), audience (retail / restaurant / both), catalog_page`
+image, active (N = hidden), is_new (Y), featured (Y), promo (Y = home-page 特價推薦), audience (retail / restaurant / both),
+cuisines (;-separated restaurant-type ids from data/cuisines.csv), catalog_page`
 
 ## Product decisions (keep these)
 - Every card shows the localized name, the English name, the yellow SKU tag and the catalog code, in every language.
@@ -38,6 +42,9 @@ image, active (N = hidden), is_new (Y), featured (Y), promo (Y = home-page 特�
 - Customer type: home page asks 「您是哪類客戶？」 (🏪 超市／零售 / 🍽️ 餐廳 / 👀 全部); the choice is remembered and filters every
   view by `audience` (`both` shows for everyone). An exact SKU search still finds any product. `tools/classify_audience.py`
   suggests the value from category and pack size; `tools/update.py` fills it for new rows.
+- 「👨‍🍳 餐廳食材推薦」: home-page entry (hidden when the customer chose 超市) → `#rec` list of 10 restaurant types → `#r-<id>`
+  page with the type's description, department chips and one section per category (featured first, 6 shown, 「顯示全部」 expands).
+  These pages ignore the audience filter (tags are only on restaurant/both items).
 - Discontinued items are hidden with `active=N`, not deleted.
 - Fish with several Chinese names: main name first, alternative in brackets, e.g. 羅非魚（鯽魚）; other names go in `keywords`.
 - Peeled & deveined shrimp (P/D, CPD) are named 蝦仁 (e.g. 白蝦仁 單凍), not 去殼去腸; 去殼去腸 stays only as a search keyword.

@@ -158,7 +158,7 @@ def main():
     a = ap.parse_args()
     REDO.update(s.strip().upper() for s in a.redo.split(",") if s.strip())
     cols, rows = read_csv(PRODUCTS)
-    for c in ["sku", "category", "also_in", "brand", "description", "pack", "size", "sell_unit", *NAME_COLS, "keywords", "about_key", "image", "active", "is_new", "featured", "promo", "audience"]:
+    for c in ["sku", "category", "also_in", "brand", "description", "pack", "size", "sell_unit", *NAME_COLS, "keywords", "about_key", "image", "active", "is_new", "featured", "promo", "audience", "cuisines"]:
         if c not in cols: cols.append(c)
     seen = set()
     for r in rows:
@@ -175,8 +175,11 @@ def main():
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     from classify_audience import classify
     from about_keys import about_key
+    from tag_cuisines import tags as cuisine_tags
     for r in rows:
-        if r["sku"] and not r.get("audience"): r["audience"] = classify(r)
+        if r["sku"] and not r.get("audience"):          # a new row: suggest customer type and restaurant types
+            r["audience"] = classify(r)
+            if not r.get("cuisines"): r["cuisines"] = cuisine_tags(r)
         if r["sku"] and not r.get("about_key"): r["about_key"] = about_key(r)
     todo = [r for r in rows if r["sku"] and (r["sku"].upper() in REDO or not all(r.get(c) for c in NAME_COLS))]
     if todo and not a.no_ai:
