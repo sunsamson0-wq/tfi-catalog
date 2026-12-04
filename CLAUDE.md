@@ -36,6 +36,7 @@ image, active (N = hidden), is_new (Y), featured (Y), promo (Y = home-page 特�
   suggests the value from category and pack size; `tools/update.py` fills it for new rows.
 - Discontinued items are hidden with `active=N`, not deleted.
 - Fish with several Chinese names: main name first, alternative in brackets, e.g. 羅非魚（鯽魚）; other names go in `keywords`.
+- Peeled & deveined shrimp (P/D, CPD) are named 蝦仁 (e.g. 白蝦仁 單凍), not 去殼去腸; 去殼去腸 stays only as a search keyword.
 - Simplified Chinese uses Mainland terms (巧克力, 草莓, 金枪鱼, 酱油); Traditional uses HK/Canadian grocer terms.
 - Prices are never put in the CSV — the repo is public.
 - Ordering: the cart asks only for store name, address, contact person and phone (all required). The main button

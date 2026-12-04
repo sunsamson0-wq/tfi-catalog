@@ -55,6 +55,7 @@ Write, for each product:
 - name_en: a clear, readable English name (e.g. "Black Tiger Shrimp, Shell-On, Easy Peel, IQF").
 - name_zh_hant: Traditional Chinese, using the terms Hong Kong / Canadian Chinese grocers use (e.g. 黑虎蝦 帶殼 開背易剝 單凍).
   When a fish has several common Chinese names, put the main one first and another in brackets, e.g. 羅非魚（鯽魚）.
+  Peeled & deveined shrimp (P/D, CPD) are called 蝦仁 / 虾仁 (e.g. 白蝦仁 單凍, 熟白蝦仁（碎）) — never write 去殼去腸.
 - name_zh_hans: Simplified Chinese using Mainland terms (巧克力 not 朱古力, 草莓 not 士多啤梨, 金枪鱼, 酱油).
 - name_vi: Vietnamese as used in Vietnamese markets (tôm sú, tôm thẻ, cá rô phi, mực ống…).
 - keywords: other names people might search for, in any of the four languages, comma separated (may be empty).
