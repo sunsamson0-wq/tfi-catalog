@@ -292,7 +292,7 @@ function pendingCount(){ return Object.keys(changes).length + Object.keys(photos
 function updateFoot(){
   const n = Object.keys(changes).length, p = Object.keys(photos).length, d = Object.keys(descChanges).length, c = Object.keys(catChanges).length;
   $("#foot").classList.toggle("hidden", !pendingCount());
-  $("#footMsg").textContent = [n && `${n} 個產品`, p && `${p} 張相片`, d && `${d} 段產品描述`, c && `${c} 個類別描述`, settingsChanged && "描述顯示設定"].filter(Boolean).join("、") + " 已修改，尚未發佈。";
+  $("#footMsg").textContent = [n && `${n} 個產品`, p && `${p} 張相片`, d && `${d} 段產品描述`, c && `${c} 個類別描述`, settingsChanged && "網站設定"].filter(Boolean).join("、") + " 已修改，尚未發佈。";
 }
 
 /* ---------------- editor ---------------- */
@@ -624,7 +624,8 @@ async function publish(){
     toast("✓ 已發佈！網站約 1–2 分鐘後更新");
     showDone(needAi);
   } catch (e) {
-    toast("發佈失敗：" + e.message);
+    if (e.status === 403 || e.status === 404) alert("發佈失敗：GitHub 金鑰（token）沒有寫入權限。\n\n請到 GitHub → Settings → Developer settings → Fine-grained tokens，編輯這個 token：\n• Repository access：選 tfi-catalog\n• Permissions → Contents：Read and write\n儲存後回來再按「發佈到網站」（修改內容已保留，不用重做）。\n\n" + e.message);
+    else toast("發佈失敗：" + e.message);
     if (e.status === 409 || e.status === 422) toast("網站剛被其他人更新，請再按一次「發佈到網站」");
   } finally { btn.disabled = false; btn.textContent = "🚀 發佈到網站"; }
 }
