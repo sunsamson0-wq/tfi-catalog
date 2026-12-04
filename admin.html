@@ -427,8 +427,11 @@ let orderKey = LS.get("orderKey", ""), orders = [];
 const curSettings = () => settingsChanged || settings;
 async function api(body){
   const url = curSettings().orderApi; if (!url) throw new Error("尚未設定訂單系統");
-  const r = await fetch(url, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ ...body, key: orderKey }) });
-  const j = await r.json(); if (!j.ok) { const e = new Error(j.error === "unauthorized" ? "訂單管理密碼不正確" : j.error); e.code = j.error; throw e; }
+  const help = "連不上 Google 訂單系統。請在無痕視窗打開「訂單設定」裏的網址：應該看到 {\"ok\":true,\"service\":\"tfi-orders\"}。如果要求登入 Google，部署時「存取權」要選「所有人」；網址要以 /exec 結尾；改過程式碼要部署「新版本」。";
+  let r, j;
+  try { r = await fetch(url, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ ...body, key: orderKey }) }); }
+  catch (e) { throw new Error(help); }
+  try { j = await r.json(); } catch (e) { throw new Error(help); } if (!j.ok) { const e = new Error(j.error === "unauthorized" ? "訂單管理密碼不正確" : j.error); e.code = j.error; throw e; }
   return j;
 }
 function showTab(t){
