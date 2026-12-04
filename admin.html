@@ -51,6 +51,7 @@ tr.dirty td:first-child{box-shadow:inset 4px 0 0 var(--tag)}
 .b-ai{background:#fff3cd;color:var(--warn)}
 .b-off{background:#eee;color:#666}
 .b-feat{background:var(--green);color:#fff}
+.b-promo{background:#e8590c;color:#fff}
 .b-new{background:var(--danger);color:#fff}
 .b-ch{background:var(--tag);color:#000}
 .scroll{overflow-x:auto}
@@ -116,6 +117,7 @@ ol li{margin:4px 0}
       <label class="chk"><input type="checkbox" id="fOff">顯示已下架</label>
       <label class="chk"><input type="checkbox" id="fAi">只看待翻譯</label>
       <label class="chk"><input type="checkbox" id="fFeat">只看精選</label>
+      <label class="chk"><input type="checkbox" id="fPromo">只看特價</label>
       <button class="btn" id="addBtn">＋ 新增產品</button>
     </div>
     <div class="stats" id="stats"></div>
@@ -137,7 +139,7 @@ ol li{margin:4px 0}
 <script>
 {
 /* ---------------- constants ---------------- */
-const COLS = ["sku","category","also_in","brand","description","pack","size","sell_unit","name_en","name_zh_hant","name_zh_hans","name_vi","keywords","image","active","is_new","featured","catalog_page"];
+const COLS = ["sku","category","also_in","brand","description","pack","size","sell_unit","name_en","name_zh_hant","name_zh_hans","name_vi","keywords","image","active","is_new","featured","promo","catalog_page"];
 const NAMES = ["name_en","name_zh_hant","name_zh_hans","name_vi"];
 const PRODUCTS = "data/products.csv";
 const LS = { get:(k,d)=>{try{const v=localStorage.getItem("tfiadm."+k);return v==null?d:JSON.parse(v)}catch(e){return d}}, set:(k,v)=>{try{localStorage.setItem("tfiadm."+k,JSON.stringify(v))}catch(e){}}, del:k=>{try{localStorage.removeItem("tfiadm."+k)}catch(e){}} };
@@ -210,12 +212,13 @@ function saveChanges(){ LS.set("changes:" + repo, changes); updateFoot(); }
 
 /* ---------------- list ---------------- */
 function filtered(){
-  const q = fold($("#q").value.trim()), toks = q.split(/\s+/).filter(Boolean), cat = $("#fcat").value, off = $("#fOff").checked, ai = $("#fAi").checked, feat = $("#fFeat").checked;
+  const q = fold($("#q").value.trim()), toks = q.split(/\s+/).filter(Boolean), cat = $("#fcat").value, off = $("#fOff").checked, ai = $("#fAi").checked, feat = $("#fFeat").checked, promo = $("#fPromo").checked;
   return current().filter(r => {
     if (!off && (r.active || "").toUpperCase() === "N") return false;
     if (cat && r.category !== cat && !(r.also_in || "").split(";").includes(cat)) return false;
     if (ai && NAMES.every(n => r[n])) return false;
     if (feat && r.featured !== "Y") return false;
+    if (promo && r.promo !== "Y") return false;
     if (toks.length){ const hay = fold([r.sku, r.brand, r.description, r.pack, r.size, r.keywords, ...NAMES.map(n => r[n])].join(" ")); if (!toks.every(t => hay.includes(t))) return false; }
     return true;
   });
@@ -232,7 +235,7 @@ function render(){
       <td><span class="sku">${esc(r.sku)}</span>${k in changes ? `<br><span class="badge b-ch">未發佈</span>` : ""}</td>
       <td class="hide-sm">${im ? `<div class="thumb" style="background-image:url('${esc(im)}')"></div>` : ""}</td>
       <td><b>${esc(r.name_zh_hant || "")}</b><div>${esc(r.name_en || "")}</div><div class="code">${esc(r.description)}</div>
-        ${NAMES.every(n => r[n]) ? "" : `<span class="badge b-ai">待 AI 翻譯</span>`}${isOff ? `<span class="badge b-off">已下架</span>` : ""}${r.is_new === "Y" ? `<span class="badge b-new">新品</span>` : ""}${r.featured === "Y" ? `<span class="badge b-feat">⭐ 精選</span>` : ""}</td>
+        ${NAMES.every(n => r[n]) ? "" : `<span class="badge b-ai">待 AI 翻譯</span>`}${isOff ? `<span class="badge b-off">已下架</span>` : ""}${r.is_new === "Y" ? `<span class="badge b-new">新品</span>` : ""}${r.featured === "Y" ? `<span class="badge b-feat">⭐ 精選</span>` : ""}${r.promo === "Y" ? `<span class="badge b-promo">🔥 特價</span>` : ""}</td>
       <td class="hide-sm">${esc(r.brand)}</td>
       <td class="hide-sm">${esc(r.pack)}${r.size ? `<br>${esc(r.size)}` : ""}</td>
       <td class="hide-sm">${esc(c ? c.name_zh_hant : r.category)}</td></tr>`;
@@ -270,6 +273,7 @@ function openEditor(sku){
       ${f("sell_unit", "計價單位（可留空）")}
       <label>狀態<select data-f="active"><option value="Y" ${(r.active || "Y").toUpperCase() !== "N" ? "selected" : ""}>在售（網站顯示）</option><option value="N" ${(r.active || "").toUpperCase() === "N" ? "selected" : ""}>已下架（網站隱藏）</option></select></label>
       <label>精選標籤（Calgary 現貨充足）<select data-f="featured"><option value="">否</option><option value="Y" ${r.featured === "Y" ? "selected" : ""}>是（顯示「⭐ 精選」並排在前面）</option></select></label>
+      <label>特價推薦（首頁顯示）<select data-f="promo"><option value="">否</option><option value="Y" ${r.promo === "Y" ? "selected" : ""}>是（首頁「🔥 特價推薦」）</option></select></label>
       <label>新品標籤<select data-f="is_new"><option value="">否</option><option value="Y" ${r.is_new === "Y" ? "selected" : ""}>是（首頁顯示「新品」）</option></select></label>
       <div class="full"><div class="hint" style="margin-bottom:4px">同時出現在其他類別（可多選）</div>
         <div class="cats">${cats.map(c => `<label><input type="checkbox" data-also="${esc(c.id)}" ${also.includes(c.id) ? "checked" : ""}>${esc(c.name_zh_hant)}</label>`).join("")}</div></div>
@@ -412,7 +416,7 @@ $("#token").addEventListener("keydown", e => { if (e.key === "Enter") signIn(); 
 $("#logout").onclick = () => { LS.del("token"); location.reload(); };
 $("#reload").onclick = () => { if (Object.keys(changes).length || Object.keys(photos).length) toast("未發佈的修改會保留"); loadAll().catch(e => toast(e.message)); };
 let qt; $("#q").addEventListener("input", () => { clearTimeout(qt); qt = setTimeout(() => { shown = 80; render(); }, 200); });
-["#fcat", "#fOff", "#fAi", "#fFeat"].forEach(s => $(s).addEventListener("change", () => { shown = 80; render(); }));
+["#fcat", "#fOff", "#fAi", "#fFeat", "#fPromo"].forEach(s => $(s).addEventListener("change", () => { shown = 80; render(); }));
 $("#more").onclick = () => { shown += 120; render(); };
 $("#addBtn").onclick = () => openEditor(null);
 $("#rows").addEventListener("click", e => { const tr = e.target.closest("tr.row"); if (tr) openEditor(tr.dataset.sku); });
