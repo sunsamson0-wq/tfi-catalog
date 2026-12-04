@@ -183,6 +183,27 @@ a.primary.wabig{display:block;text-align:center;text-decoration:none;background:
 .toast.show{opacity:1}
 .note{font-size:.85rem;background:var(--green-soft);border-radius:10px;padding:10px 12px;color:var(--green)}
 .textsize{background:none;border:0;color:#fff;font-weight:700;padding:6px;font-size:15px;opacity:.9}
+/* ---------- tablets (iPad) ---------- */
+@media(min-width:700px){
+  html{font-size:calc(var(--fs) * 1.08)}
+  header{padding:12px 24px}
+  header{padding-top:calc(12px + env(safe-area-inset-top))}
+  .bar{gap:14px}
+  .brand .logobox{height:50px;padding:6px 11px}.brand .logobox img{height:38px}
+  .brand small{font-size:15px}
+  .textsize{font-size:18px;padding:8px}
+  .langbtn{font-size:16px;padding:9px 16px}
+  .cartbtn{font-size:17px;padding:10px 18px}.cartbtn .n{min-width:28px;height:28px;font-size:15px}
+  .search input{font-size:17px;padding:15px 44px 15px 46px}
+  main{padding:18px 24px 130px}
+  .bottombar .in{max-width:900px}
+}
+/* landscape iPad / computer: order list on the left, store details on the right */
+@media(min-width:1000px){
+  .cartcols{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:24px;align-items:start}
+  .cartcols .ccol:last-child h2{margin-top:0}
+  .cartcols .form{grid-template-columns:1fr}
+}
 </style>
 </head>
 <body>
@@ -520,8 +541,10 @@ function viewCart(){
   return `<div style="display:flex;align-items:center;gap:10px"><h1 style="flex:1">🧾 ${t("cart")}</h1><button class="rm" id="clearcart">${t("clear")}</button></div>
     <div class="quote"><b>💬 ${t("quoteTitle")}</b><p>${t("quoteBody")}</p></div>
     <a class="helpcall" href="tel:${esc(CONFIG.orderSms)}"><span class="hc-ico">📞</span><span><small>${t("helpCall")}</small><b>${esc(CONFIG.orderSmsShow)}</b></span></a>
+    <div class="cartcols"><div class="ccol">
     <p class="muted" style="margin:0 0 12px">${items.length} ${t("lines")} · ${t("cases")}: ${total}</p>
     <div class="cartlist">${list}</div>
+    </div><div class="ccol">
     <h2>${t("orderInfo")}</h2>
     <div class="form">
       ${f("customer", t("customer"), "text", "organization")}${f("shipTo", t("shipTo"), "text", "street-address")}
@@ -529,6 +552,7 @@ function viewCart(){
       <label class="full">${t("special")}<textarea data-info="special">${esc(info.special || "")}</textarea></label>
       <div class="formerr full hidden" id="formerr"></div>
     </div>
+    </div></div>
 `;
 }
 
