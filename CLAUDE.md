@@ -45,6 +45,8 @@ cuisines (;-separated restaurant-type ids from data/cuisines.csv), catalog_page`
 - 「👨‍🍳 餐廳食材推薦」: home-page entry (hidden when the customer chose 超市) → `#rec` list of 10 restaurant types → `#r-<id>`
   page with the type's description, department chips and one section per category (featured first, 6 shown, 「顯示全部」 expands).
   These pages ignore the audience filter (tags are only on restaurant/both items).
+- Product lists have a 「顯示方式 ▦ 圖卡 / ☰ 列表」 switch above the first list (not on home or cart), remembered in
+  localStorage `tfi.view`; list mode (`html.vlist`) shows one compact row per product but keeps name, English name, SKU and code.
 - Discontinued items are hidden with `active=N`, not deleted.
 - Fish with several Chinese names: main name first, alternative in brackets, e.g. 羅非魚（鯽魚）; other names go in `keywords`.
 - Peeled & deveined shrimp (P/D, CPD) are named 蝦仁 (e.g. 白蝦仁 單凍), not 去殼去腸; 去殼去腸 stays only as a search keyword.
