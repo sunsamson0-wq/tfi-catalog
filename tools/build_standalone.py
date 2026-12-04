@@ -10,6 +10,9 @@ def build():
         p = f"data/{name}.csv"
         embed[p] = open(f"{ROOT}/{p}", encoding="utf-8-sig").read()
     imgs = {}
+    for p in ("img/tfi-logo.png",):   # order-form logo
+        if os.path.exists(f"{ROOT}/{p}"):
+            imgs[p] = "data:image/png;base64," + base64.b64encode(open(f"{ROOT}/{p}", "rb").read()).decode()
     for m in re.finditer(r'(?m)(img/[^",\r\n]+\.(?:jpe?g|png|webp|gif))', embed["data/products.csv"]):
         p = m.group(1)
         if p in imgs or not os.path.exists(f"{ROOT}/{p}"): continue

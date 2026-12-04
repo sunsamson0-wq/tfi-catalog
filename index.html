@@ -181,6 +181,7 @@ const CONFIG = {
   phone: "Tel: (403) 235-2888    Fax: (403) 235-2636",
   web: "Web: www.tfifoods.com",
   rowsPerPage: 12,
+  logo: "img/tfi-logo.png",            // printed at the top-left of the order form PDF
   orderSms: "+14373631533",          // orders are texted to this number
   orderSmsShow: "437-363-1533",
   dataFiles: { products: "data/products.csv", categories: "data/categories.csv", groups: "data/groups.csv" }
@@ -638,13 +639,19 @@ function drawPage(rows, pageNo, pageCount){
   const M = 0.45 * k;
   // header
   font(62, 800); g.textAlign = "center"; g.fillText("ORDER FORM", W / 2 - 40, 0.75 * k); g.textAlign = "left";
-  // logo mark
-  g.fillStyle = "#0f5132"; g.beginPath(); g.roundRect ? g.roundRect(M, 0.95 * k, 110, 110, 18) : g.rect(M, 0.95 * k, 110, 110); g.fill();
-  g.fillStyle = "#fff"; font(42, 800); g.textAlign = "center"; g.fillText("TFI", M + 55, 0.95 * k + 70); g.textAlign = "left"; g.fillStyle = "#222";
-  font(26, 700); g.fillText("TFI Foods", M + 2, 0.95 * k + 145);
-  const cx = M + 150;
-  font(44, 700); g.fillText(CONFIG.company + "  " + CONFIG.companyZh, cx, 1.2 * k);
-  font(24); g.fillText(CONFIG.address, cx, 1.2 * k + 40); g.fillText(CONFIG.phone, cx, 1.2 * k + 72); g.fillText(CONFIG.web, cx, 1.2 * k + 104);
+  // company logo (image) with address beside it; falls back to text if the image is missing
+  const logo = LOGO.img && LOGO.img.complete && LOGO.img.naturalWidth ? LOGO.img : null;
+  let cx = M;
+  if (logo){
+    const lh = 90, lw = Math.round(logo.naturalWidth * lh / logo.naturalHeight), ly = 0.9 * k;
+    g.imageSmoothingEnabled = true; g.imageSmoothingQuality = "high";
+    g.drawImage(logo, M, ly, lw, lh);
+    cx = M + lw + 34;
+    font(24); g.fillStyle = "#333"; g.fillText(CONFIG.address, cx, ly + 24); g.fillText(CONFIG.phone, cx, ly + 56); g.fillText(CONFIG.web, cx, ly + 88); g.fillStyle = "#222";
+  } else {
+    font(44, 700); g.fillText(CONFIG.company + "  " + CONFIG.companyZh, M, 1.2 * k);
+    font(24); g.fillText(CONFIG.address, M, 1.2 * k + 40); g.fillText(CONFIG.phone, M, 1.2 * k + 72); g.fillText(CONFIG.web, M, 1.2 * k + 104);
+  }
   // order no / date
   const rx = W - M - 4.0 * k;
   font(32, 600); g.fillText("ORDER No.", rx + 0.35 * k, 0.75 * k); line(rx + 2.05 * k, 0.77 * k, W - M, 0.77 * k);
@@ -697,7 +704,13 @@ function orderRows(){
   }));
 }
 let lastPdf = null;
-function makeOrderForm(){
+const LOGO = { img: null, ready: null };
+function loadLogo(){
+  if (!LOGO.ready) LOGO.ready = new Promise(res => { const im = new Image(); im.onload = () => { LOGO.img = im; res(); }; im.onerror = () => res(); im.src = imgSrc(CONFIG.logo); });
+  return LOGO.ready;
+}
+async function makeOrderForm(){
+  await loadLogo();
   const rows = orderRows(); const per = CONFIG.rowsPerPage; const pages = Math.max(1, Math.ceil(rows.length / per));
   const canvases = []; for (let i = 0; i < pages; i++) canvases.push(drawPage(rows.slice(i * per, i * per + per), i + 1, pages));
   const { jsPDF } = window.jspdf;
