@@ -16,10 +16,10 @@ Orders are numbered and logged to a Google Sheet through a Google Apps Script we
   the same product in other sizes/packs/grades shares the key (`tools/about_keys.py`). Shown in the product detail view.
 - `data/settings.json` — `showDescriptions` switch (shows/hides all descriptions) plus order settings `orderApi`, `whatsapp`, `wechatId`.
 - `tools/google-apps-script/Code.gs` — order backend pasted into the Google Sheet's Apps Script (actions create / ping / list / get / update).
-- `data/cuisines.csv` — restaurant types for 「👨‍🍳 餐廳食材推薦」 (id, order, icon, names and a one-line description in 4 languages).
+- `data/cuisines.csv` — restaurant types for 「👨‍🍳 餐廳食材推薦」 (id, order, icon, names and a one-line description in every language).
   `tools/tag_cuisines.py` holds the rules (category + name regex) that suggested each product's `cuisines`; `tools/update.py`
   applies them to new rows. The owner adjusts them per product with checkboxes in admin.html.
-- `data/categories.csv`, `data/groups.csv` — categories and departments, names in 4 languages + search keywords; categories also carry a selling-point description (`desc_*`).
+- `data/categories.csv`, `data/groups.csv` — categories and departments, names in every language + search keywords; categories also carry a selling-point description (`desc_*`).
 - `img/catalog/` — photos cut from the 2023–2024 PDF catalog; `img/products/<SKU>.jpg` — photos added later.
 - `vendor/jspdf.umd.min.js` — PDF generation (order form is drawn on a canvas so CJK/Vietnamese render).
 - `orderform.js` — the order form drawing + PDF (`TFIForm.build`), shared by both pages; company address/phone live here.
