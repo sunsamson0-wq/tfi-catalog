@@ -2,7 +2,7 @@
 Run this after editing data/products.csv:
   1. Links product photos: a file named after the SKU in img/products/ (e.g. img/products/140060.jpg)
      is put into that product's `image` column automatically.
-  2. Fills in missing translations (name_en / name_zh_hant / name_zh_hans / name_vi / keywords)
+  2. Fills in missing translations (name_en / name_zh_hant / name_zh_hans / name_vi / name_ko / name_pa / name_es / keywords)
      for new rows by asking Claude. Rows that already have all four names are never touched.
   3. Rebuilds dist/tfi-catalog-standalone.html.
 
@@ -16,7 +16,8 @@ Usage:
 import csv, os, sys, json, argparse
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PRODUCTS = f"{ROOT}/data/products.csv"
-NAME_COLS = ["name_en", "name_zh_hant", "name_zh_hans", "name_vi"]
+NAME_COLS = ["name_en", "name_zh_hant", "name_zh_hans", "name_vi", "name_ko", "name_pa", "name_es"]
+DLANGS = ["zh_hant", "zh_hans", "en", "vi", "ko", "pa", "es"]   # description languages
 MODEL = "claude-opus-5-5"
 BATCH = 30
 
@@ -58,13 +59,16 @@ Write, for each product:
   Peeled & deveined shrimp (P/D, CPD) are called 蝦仁 / 虾仁 (e.g. 白蝦仁 單凍, 熟白蝦仁（碎）) — never write 去殼去腸.
 - name_zh_hans: Simplified Chinese using Mainland terms (巧克力 not 朱古力, 草莓 not 士多啤梨, 金枪鱼, 酱油).
 - name_vi: Vietnamese as used in Vietnamese markets (tôm sú, tôm thẻ, cá rô phi, mực ống…).
-- keywords: other names people might search for, in any of the four languages, comma separated (may be empty).
+- name_ko: Korean as used in Korean markets and restaurants (새우, 오징어, 문어, 고등어…).
+- name_pa: Punjabi in Gurmukhi script, plain words a Punjabi grocer uses; English loanwords in Gurmukhi are fine (ਝੀਂਗਾ, ਮੱਛੀ, ਫ਼ਿਲੇ).
+- name_es: Latin American Spanish (camarón, calamar, pulpo, tilapia, filete…).
+- keywords: other names people might search for, in any language, comma separated (may be empty).
 Keep brand names, sizes and grade codes unchanged. Do not invent facts that are not in the code."""
 
 SCHEMA = {"type": "object", "additionalProperties": False, "required": ["items"], "properties": {"items": {"type": "array", "items": {
     "type": "object", "additionalProperties": False,
-    "required": ["sku", "name_en", "name_zh_hant", "name_zh_hans", "name_vi", "keywords"],
-    "properties": {k: {"type": "string"} for k in ["sku", "name_en", "name_zh_hant", "name_zh_hans", "name_vi", "keywords"]}}}}}
+    "required": ["sku", *NAME_COLS, "keywords"],
+    "properties": {k: {"type": "string"} for k in ["sku", *NAME_COLS, "keywords"]}}}}}
 
 def translate(rows, todo, cats):
     try:
@@ -115,16 +119,16 @@ DESC_SYSTEM = """You write short product descriptions for TFI Foods' online cata
 Readers are supermarket and restaurant owners. For each product write ONE or TWO sentences: what it is, what makes it good
 (quality, texture, convenience) and what dishes it suits. Do not mention pack sizes, prices or stock. No exaggerated claims.
 Write zh_hant (Hong Kong / Canadian Chinese grocer wording, about 30-60 characters), zh_hans (Mainland wording),
-en (15-35 words) and vi (natural Vietnamese)."""
+en (15-35 words), vi (natural Vietnamese), ko (natural Korean), pa (Punjabi in Gurmukhi script) and es (Latin American Spanish)."""
 DESC_SCHEMA = {"type": "object", "additionalProperties": False, "required": ["items"], "properties": {"items": {"type": "array", "items": {
-    "type": "object", "additionalProperties": False, "required": ["key", "zh_hant", "zh_hans", "en", "vi"],
-    "properties": {k: {"type": "string"} for k in ["key", "zh_hant", "zh_hans", "en", "vi"]}}}}}
+    "type": "object", "additionalProperties": False, "required": ["key", *DLANGS],
+    "properties": {k: {"type": "string"} for k in ["key", *DLANGS]}}}}}
 DESC_FILE = f"{ROOT}/data/descriptions.csv"
 
 def describe_missing(rows, cats):
     """Write descriptions for about_keys that have none yet (or whose four texts were cleared)."""
     import anthropic
-    dcols, drows = read_csv(DESC_FILE) if os.path.exists(DESC_FILE) else (["key", "zh_hant", "zh_hans", "en", "vi"], [])
+    dcols, drows = read_csv(DESC_FILE) if os.path.exists(DESC_FILE) else (["key", *DLANGS], [])
     have = {d["key"]: d for d in drows}
     todo = {}
     for r in rows:
@@ -146,8 +150,9 @@ def describe_missing(rows, cats):
             print(f"  stopped: {e}"); break
         if resp.stop_reason != "end_turn": print(f"  batch stopped early ({resp.stop_reason})"); continue
         for x in json.loads(next(b.text for b in resp.content if b.type == "text"))["items"]:
-            if x["key"] in todo: have[x["key"]] = {c: x.get(c, "").strip() for c in ("key", "zh_hant", "zh_hans", "en", "vi")}
+            if x["key"] in todo: have[x["key"]] = {c: x.get(c, "").strip() for c in ("key", *DLANGS)}
         print(f"  described {min(i + 25, len(items))}/{len(items)}")
+    dcols = dcols + [c for c in DLANGS if c not in dcols]
     write_csv(DESC_FILE, dcols, list(have.values()))
 
 REDO = set()

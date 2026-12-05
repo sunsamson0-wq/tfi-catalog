@@ -22,7 +22,7 @@ function drawPage(rows, info, pageNo, pageCount, opt){
   const W = 2200, H = 1700, k = W / 11; // 200 dpi; k = px per inch
   const cv = document.createElement("canvas"); cv.width = W; cv.height = H;
   const g = cv.getContext("2d");
-  const FONT = '"Helvetica Neue",Arial,"Noto Sans TC","PingFang TC","Microsoft JhengHei","Noto Sans SC",sans-serif';
+  const FONT = '"Helvetica Neue",Arial,"Noto Sans TC","PingFang TC","Microsoft JhengHei","Noto Sans SC","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Noto Sans Gurmukhi","Raavi",sans-serif';
   g.fillStyle = "#fff"; g.fillRect(0, 0, W, H);
   g.fillStyle = "#222"; g.strokeStyle = "#333"; g.textBaseline = "alphabetic";
   const font = (px, w) => g.font = `${w || 400} ${px}px ${FONT}`;

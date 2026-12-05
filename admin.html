@@ -185,8 +185,8 @@ ol li{margin:4px 0}
 <script>
 {
 /* ---------------- constants ---------------- */
-const COLS = ["sku","category","also_in","brand","description","pack","size","sell_unit","name_en","name_zh_hant","name_zh_hans","name_vi","keywords","about_key","image","active","is_new","featured","promo","audience","cuisines","catalog_page"];
-const NAMES = ["name_en","name_zh_hant","name_zh_hans","name_vi"];
+const COLS = ["sku","category","also_in","brand","description","pack","size","sell_unit","name_en","name_zh_hant","name_zh_hans","name_vi","name_ko","name_pa","name_es","keywords","about_key","image","active","is_new","featured","promo","audience","cuisines","catalog_page"];
+const NAMES = ["name_en","name_zh_hant","name_zh_hans","name_vi","name_ko","name_pa","name_es"];
 const PRODUCTS = "data/products.csv";
 const LS = { get:(k,d)=>{try{const v=localStorage.getItem("tfiadm."+k);return v==null?d:JSON.parse(v)}catch(e){return d}}, set:(k,v)=>{try{localStorage.setItem("tfiadm."+k,JSON.stringify(v))}catch(e){}}, del:k=>{try{localStorage.removeItem("tfiadm."+k)}catch(e){}} };
 const $ = s => document.querySelector(s);
@@ -197,11 +197,11 @@ let repo = LS.get("repo", "sunsamson0-wq/tfi-catalog"), token = LS.get("token", 
 let rows = [], cats = [], catById = {}, cols = COLS.slice(), cuisines = [];
 let changes = {};    // SKU(upper) -> row object | null (deleted)
 let photos = {};     // SKU(upper) -> {b64, dataUrl}
-let descs = {}, descHead = ["key","zh_hant","zh_hans","en","vi"];   // shared product descriptions by about_key
+let descs = {}, descHead = ["key","zh_hant","zh_hans","en","vi","ko","pa","es"];   // shared product descriptions by about_key
 let descChanges = {};  // key -> row
 let catChanges = {};   // category id -> row
 let settings = {}, settingsChanged = null;
-const DLANG = [["zh_hant","繁體中文"],["zh_hans","简体中文"],["en","English"],["vi","Tiếng Việt"]];
+const DLANG = [["zh_hant","繁體中文"],["zh_hans","简体中文"],["en","English"],["vi","Tiếng Việt"],["ko","한국어 韓文"],["pa","ਪੰਜਾਬੀ 旁遮普文"],["es","Español 西班牙文"]];
 let shown = 80;
 
 function toast(m){ const e = $("#toast"); e.textContent = m; e.classList.add("show"); clearTimeout(e._t); e._t = setTimeout(() => e.classList.remove("show"), 2200); }
@@ -348,6 +348,9 @@ function openEditor(sku){
       ${f("name_zh_hant", "繁體中文")}
       ${f("name_zh_hans", "简体中文")}
       ${f("name_vi", "Tiếng Việt")}
+      ${f("name_ko", "한국어 韓文")}
+      ${f("name_pa", "ਪੰਜਾਬੀ 旁遮普文")}
+      ${f("name_es", "Español 西班牙文")}
       <div class="full"><div class="hint" style="margin:6px 0 4px"><b>產品描述</b>（顯示在產品詳情）${r.about_key ? ` · 與 <b>${rows.filter(x => x.about_key === r.about_key).length}</b> 個同類產品共用，改一次全部更新` : " · 這個產品還沒有描述，寫好後會自動建立"}</div>
         <div class="grid">${DLANG.map(([l, lab]) => `<label>${lab}<textarea data-d="${l}" rows="3">${esc((descOf(r.about_key) || {})[l] || "")}</textarea></label>`).join("")}</div></div>
       <label class="full">搜尋別名（任何語言，逗號分隔，例如：鯽魚,吳郭魚,cá rô phi）<input data-f="keywords" value="${esc(r.keywords)}"></label>
@@ -520,9 +523,15 @@ const QT = {     // customer-facing quote text, by the language the customer ord
   en: { title: "TFI Foods Quote", no: "Order No.", store: "Store", total: "Total", delivery: "Delivery date", pending: "(price to follow)", confirm: "Please reply to confirm. Thank you!",
     units: { CS: "case", LB: "lb", KG: "kg", PC: "pc" } },
   vi: { title: "Báo giá TFI Foods", no: "Mã đơn", store: "Cửa hàng", total: "Tổng cộng", delivery: "Ngày giao hàng", pending: "(sẽ báo giá)", confirm: "Vui lòng trả lời để xác nhận. Cảm ơn!",
-    units: { CS: "thùng", LB: "lb", KG: "kg", PC: "cái" } }
+    units: { CS: "thùng", LB: "lb", KG: "kg", PC: "cái" } },
+  ko: { title: "TFI Foods 견적", no: "주문 번호", store: "상호명", total: "합계", delivery: "배송일", pending: "(가격 추후 안내)", confirm: "확인 답장 부탁드립니다. 감사합니다!",
+    units: { CS: "박스", LB: "lb", KG: "kg", PC: "개" } },
+  pa: { title: "TFI Foods ਭਾਅ (Quote)", no: "ਆਰਡਰ ਨੰਬਰ", store: "ਸਟੋਰ", total: "ਕੁੱਲ", delivery: "ਡਿਲਿਵਰੀ ਦੀ ਤਾਰੀਖ਼", pending: "(ਭਾਅ ਬਾਅਦ ਵਿੱਚ)", confirm: "ਕਿਰਪਾ ਕਰਕੇ ਜਵਾਬ ਦੇ ਕੇ ਪੱਕਾ ਕਰੋ। ਧੰਨਵਾਦ!",
+    units: { CS: "ਡੱਬਾ", LB: "lb", KG: "kg", PC: "ਨਗ" } },
+  es: { title: "Cotización TFI Foods", no: "N.º de pedido", store: "Tienda", total: "Total", delivery: "Fecha de entrega", pending: "(precio por confirmar)", confirm: "Por favor responda para confirmar. ¡Gracias!",
+    units: { CS: "caja", LB: "lb", KG: "kg", PC: "pieza" } }
 };
-const LANG_NAME = { zh_hant: "繁體中文", zh_hans: "简体中文", en: "English", vi: "Tiếng Việt" };
+const LANG_NAME = { zh_hant: "繁體中文", zh_hans: "简体中文", en: "English", vi: "Tiếng Việt", ko: "한국어", pa: "ਪੰਜਾਬੀ", es: "Español" };
 async function openOrder(no){
   let o; try { o = (await api({ action: "get", orderNo: no })).order; } catch (e) { toast(e.message); return; }
   const ov = document.createElement("div"); ov.className = "overlay";

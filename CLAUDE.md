@@ -12,7 +12,7 @@ Orders are numbered and logged to a Google Sheet through a Google Apps Script we
 - `index.html` — the whole customer site (vanilla JS, no build step). Company info for the order form is in `CONFIG` at the top.
 - `admin.html` — database editor; commits `data/products.csv` and photos straight to GitHub via the API (one commit per publish).
 - `data/products.csv` — **the database** (UTF-8 with BOM, CRLF). One row per SKU.
-- `data/descriptions.csv` — shared product descriptions (key, zh_hant, zh_hans, en, vi). Products point to one via `about_key`;
+- `data/descriptions.csv` — shared product descriptions (key, zh_hant, zh_hans, en, vi, ko, pa, es). Products point to one via `about_key`;
   the same product in other sizes/packs/grades shares the key (`tools/about_keys.py`). Shown in the product detail view.
 - `data/settings.json` — `showDescriptions` switch (shows/hides all descriptions) plus order settings `orderApi`, `whatsapp`, `wechatId`.
 - `tools/google-apps-script/Code.gs` — order backend pasted into the Google Sheet's Apps Script (actions create / ping / list / get / update).
@@ -30,11 +30,14 @@ Orders are numbered and logged to a Google Sheet through a Google Apps Script we
 
 ## products.csv columns
 `sku, category, also_in (;-separated category ids), brand, description (original catalog code, printed on the order form),
-pack, size, sell_unit (KG/LB/PC/CS), name_en, name_zh_hant, name_zh_hans, name_vi, keywords (alt names, any language),
+pack, size, sell_unit (KG/LB/PC/CS), name_en, name_zh_hant, name_zh_hans, name_vi, name_ko, name_pa, name_es, keywords (alt names, any language),
 image, active (N = hidden), is_new (Y), featured (Y), promo (Y = home-page 特價推薦), audience (retail / restaurant / both),
 cuisines (;-separated restaurant-type ids from data/cuisines.csv), catalog_page`
 
 ## Product decisions (keep these)
+- Languages (7): English, 繁體, 简体, Tiếng Việt, 한국어 (ko), ਪੰਜਾਬੀ (pa, Gurmukhi), Español (es, Latin American). Chosen from
+  Calgary's 2021 census home languages. Missing text falls back to English (Chinese falls back to 繁體). Korean search results use
+  Korean word order. Category, group and cuisine files carry name_*/desc_* for every language.
 - Every card shows the localized name, the English name, the yellow SKU tag and the catalog code, in every language.
 - Home page has two entries: **⭐ Calgary 精選** (`featured=Y`, well stocked, 122 SKUs from the Calgary price list)
   and **📦 所有產品** (may need transfer). Non-featured cards show an orange 「可能需調貨」 tag; featured sort first.
